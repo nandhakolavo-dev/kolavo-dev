@@ -1918,3 +1918,11 @@ diterapkan ke prototipe kecuali disebut.
     saran kata dari jawaban (pilih banyak, "Pilih semua kata bertitik oranye"). "Simpan topik (n kata)"
     aktif bila nama terisi dan ada ≥ 1 kata; topik baru ditaruh paling atas (prioritas tertinggi).
     Keadaan di `D.kontri.baru = { nama, kata }`.
+
+- **Etalase landing jadi karosel (5 Nov 2026).** `#etalaseGrid` tidak lagi grid yang memanjang
+  ke bawah: kartu berderet ke samping (scroll-snap) — 3 per halaman ≥980 px, 2 ≥640 px, 1 di HP
+  (kartu berikutnya mengintip 14%). Bullet `#etTitik` = jumlah halaman, dihitung ulang dari
+  lebar nyata oleh `karosel()` (50-js-app) tiap scroll/resize/saring; panah `#etPrev/#etNext`
+  hanya ≥640 px dan hilang bila cuma satu halaman. Komunitas bertambah → bullet bertambah,
+  tinggi bagian tetap. **Sampel:** `ETALASE_CONTOH` (6 komunitas tiruan, `data-contoh`, tombol
+  → halaman masuk) hanya untuk menunjukkan paginasi — hapus bila data asli sudah cukup.

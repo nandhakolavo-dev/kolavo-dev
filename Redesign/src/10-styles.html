@@ -2203,6 +2203,35 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .et-hasil{margin-top:12px;min-height:18px;text-align:center;font-size:13px;color:var(--ink-3)}
 .et-hasil:empty{margin-top:0;min-height:0}
 #etalaseGrid[hidden]{display:none}
+/* karosel etalase: deret ke samping + scroll-snap, bukan grid yang memanjang ke bawah */
+.et-karosel{position:relative}
+#etalaseGrid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:86%;
+  overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
+  position:relative;margin-top:22px;padding:4px 2px 12px}
+#etalaseGrid::-webkit-scrollbar{display:none}
+#etalaseGrid:focus-visible{outline:3px solid var(--ring);outline-offset:4px;border-radius:13px}
+#etalaseGrid > .ccard{scroll-snap-align:start}
+@media(min-width:640px){#etalaseGrid{grid-auto-columns:calc((100% - 18px) / 2)}}
+@media(min-width:980px){#etalaseGrid{grid-auto-columns:calc((100% - 36px) / 3)}}
+.et-panah{position:absolute;top:50%;z-index:2;width:42px;height:42px;margin-top:-21px;border-radius:100px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:var(--sh-sm);
+  display:none;place-items:center;cursor:pointer;transition:opacity .2s}
+.et-panah svg{width:18px;height:18px}
+.et-prev{left:-20px}
+.et-next{right:-20px}
+.et-panah:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.et-panah:disabled{opacity:0;pointer-events:none}
+.et-panah:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+@media(min-width:640px){.et-panah{display:grid}}
+.et-panah[hidden]{display:none}
+.et-titik{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:10px}
+.et-titik[hidden]{display:none}
+.et-titik button{width:24px;height:24px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
+.et-titik button::after{content:"";width:8px;height:8px;border-radius:100px;background:var(--line);transition:width .25s,background-color .25s}
+.et-titik button:hover::after{background:var(--ink-3)}
+.et-titik button[aria-current="true"]{width:34px}
+.et-titik button[aria-current="true"]::after{width:24px;background:var(--blue)}
+.et-titik button:focus-visible{outline:3px solid var(--ring);outline-offset:-2px;border-radius:100px}
 .et-kosong{margin-top:26px}
 .et-kosong[hidden]{display:none}
 /* ---------- atur posisi gambar (logo kotak / foto bulat) sebelum dipasang ---------- */

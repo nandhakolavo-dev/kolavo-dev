@@ -189,8 +189,73 @@
       }
       w.appendChild(c);
     });
+    /* CONTOH: komunitas tiruan supaya karosel & bullet-nya terlihat bekerja. Tanpa halaman
+       profil — tombolnya membuka halaman masuk. Hapus array ini kalau data asli sudah cukup. */
+    ETALASE_CONTOH.forEach(function(x){
+      w.insertAdjacentHTML('beforeend',
+        '<article class="ccard" data-contoh data-bentuk="' + esc(x[2]) + '">' +
+        '<div class="loc">' + esc(x[3]) + '</div>' +
+        '<div class="logo-sq baru" style="background-color:var(' + x[6] + ')" role="img" aria-label="Logo komunitas">' + esc(x[0]) + '</div>' +
+        '<h3>' + esc(x[1]) + '</h3><p class="desc">' + esc(x[4]) + '</p>' +
+        '<div class="row"><div><div class="mem">' + x[5] + ' anggota</div></div>' +
+        '<button type="button" class="btn sm" data-etalase="contoh">Lihat profil</button></div></article>');
+    });
+    w.scrollLeft = 0;
     saringEtalase();
   }
+  const ETALASE_CONTOH = [
+    ['GY', 'Asosiasi Petani Kopi Gayo', 'Asosiasi', 'Aceh Tengah, Aceh', 'Petani dan roaster kopi Gayo, mari saling kenal.', 48, '--green'],
+    ['HS', 'Himpunan Mahasiswa Sipil ITS', 'Himpunan', 'Kota Surabaya, Jawa Timur', 'Warga Sipil ITS lintas angkatan, gabung yuk!', 87, '--blue'],
+    ['P3', 'Ikatan Alumni SMAN 3 Yogyakarta', 'Ikatan Alumni', 'Kota Yogyakarta, DI Yogyakarta', 'Padmanaba lintas angkatan, ayo pulang ke rumah.', 134, '--orange'],
+    ['LM', 'Komunitas Pelari Medan', 'Organisasi', 'Kota Medan, Sumatera Utara', 'Lari pagi tiap Minggu, kenalan dulu di sini.', 63, '--green'],
+    ['PL', 'Perhimpunan Pelajar Indonesia Leiden', 'Organisasi', 'Leiden, Belanda', 'Pelajar Indonesia di Leiden, mari terhubung.', 29, '--blue'],
+    ['FK', 'Forum Kreatif Bali', 'Organisasi', 'Kota Denpasar, Bali', 'Desainer, fotografer, dan pembuat konten Bali.', 51, '--orange']
+  ];
+
+  /* karosel etalase: hitung kartu per halaman dari lebar nyata, bullet = jumlah halaman */
+  function karosel(){
+    const w = document.getElementById('etalaseGrid'), titik = document.getElementById('etTitik');
+    const prev = document.getElementById('etPrev'), next = document.getElementById('etNext');
+    if(!w || !titik) return;
+    const kartu = [].slice.call(w.querySelectorAll('.ccard:not([hidden])'));
+    const lebar = kartu.length ? kartu[0].offsetWidth : 0;
+    if(w.hidden || !lebar){ titik.hidden = prev.hidden = next.hidden = true; return; }
+    const gap = parseFloat(getComputedStyle(w).columnGap) || 0;
+    const per = Math.max(1, Math.round((w.clientWidth + gap) / (lebar + gap)));
+    const hal = Math.ceil(kartu.length / per);
+    titik.hidden = prev.hidden = next.hidden = hal < 2;
+    if(titik.children.length !== hal){
+      let h = '';
+      for(let i = 0; i < hal; i++) h += '<button type="button" data-hal="' + i + '" aria-label="Halaman ' + (i + 1) + ' dari ' + hal + '"></button>';
+      titik.innerHTML = h;
+    }
+    const maks = w.scrollWidth - w.clientWidth;
+    const kini = w.scrollLeft >= maks - 4 ? hal - 1 : Math.round(w.scrollLeft / ((lebar + gap) * per));
+    [].forEach.call(titik.children, function(b, i){ b.setAttribute('aria-current', i === kini ? 'true' : 'false'); });
+    prev.disabled = kini <= 0;
+    next.disabled = kini >= hal - 1;
+    w.dataset.per = per; w.dataset.kini = kini;
+  }
+  function karoselKe(i){
+    const w = document.getElementById('etalaseGrid');
+    const kartu = [].slice.call(w.querySelectorAll('.ccard:not([hidden])'));
+    const k = kartu[Math.max(0, i) * (+w.dataset.per || 1)];
+    if(k) w.scrollTo({ left: k.offsetLeft - kartu[0].offsetLeft, behavior: 'smooth' });
+  }
+  (function(){
+    const w = document.getElementById('etalaseGrid');
+    if(!w) return;
+    let raf = 0;
+    w.addEventListener('scroll', function(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(karosel); }, { passive: true });
+    if(window.ResizeObserver) new ResizeObserver(karosel).observe(w);
+    window.addEventListener('resize', karosel);
+    document.addEventListener('click', function(e){
+      const t = e.target.closest('#etTitik [data-hal]');
+      if(t) return karoselKe(+t.dataset.hal);
+      if(e.target.closest('#etPrev')) return karoselKe((+w.dataset.kini || 0) - 1);
+      if(e.target.closest('#etNext')) return karoselKe((+w.dataset.kini || 0) + 1);
+    });
+  })();
 
   /* cari di etalase beranda: cocokkan tiap kata dengan nama, alias, lokasi, bentuk, dan ajakan kartu */
   function normal(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
@@ -212,6 +277,8 @@
     w.hidden = !!q && !tampil;
     if(!kosong.hidden) document.getElementById('etKosongH').textContent = 'Belum ada komunitas yang cocok dengan “' + inp.value.trim() + '”';
     document.getElementById('etHasil').textContent = q ? (tampil ? 'Menampilkan ' + tampil + ' dari ' + kartu.length + ' komunitas' : '') : '';
+    w.scrollLeft = 0;
+    karosel();
   }
   document.addEventListener('input', function(e){ if(e.target.id === 'etCari') saringEtalase(); });
   document.addEventListener('click', function(e){
@@ -253,6 +320,7 @@
       if(window.KolavoBukaKomunitasDibuat) window.KolavoBukaKomunitasDibuat();
       return;
     }
+    if(et && et.dataset.etalase === 'contoh'){ window.KolavoKeMasuk('nav'); return; }
     if(et && et.dataset.etalase === 'l-dibuat'){
       /* komunitas buatanmu sendiri: sudah masuk → langsung halamannya; belum → masuk dulu */
       if(App().masuk && window.KolavoBukaKomunitasDibuat) window.KolavoBukaKomunitasDibuat();

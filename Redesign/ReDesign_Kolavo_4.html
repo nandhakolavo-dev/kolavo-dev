@@ -2246,6 +2246,35 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .et-hasil{margin-top:12px;min-height:18px;text-align:center;font-size:13px;color:var(--ink-3)}
 .et-hasil:empty{margin-top:0;min-height:0}
 #etalaseGrid[hidden]{display:none}
+/* karosel etalase: deret ke samping + scroll-snap, bukan grid yang memanjang ke bawah */
+.et-karosel{position:relative}
+#etalaseGrid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:86%;
+  overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
+  position:relative;margin-top:22px;padding:4px 2px 12px}
+#etalaseGrid::-webkit-scrollbar{display:none}
+#etalaseGrid:focus-visible{outline:3px solid var(--ring);outline-offset:4px;border-radius:13px}
+#etalaseGrid > .ccard{scroll-snap-align:start}
+@media(min-width:640px){#etalaseGrid{grid-auto-columns:calc((100% - 18px) / 2)}}
+@media(min-width:980px){#etalaseGrid{grid-auto-columns:calc((100% - 36px) / 3)}}
+.et-panah{position:absolute;top:50%;z-index:2;width:42px;height:42px;margin-top:-21px;border-radius:100px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:var(--sh-sm);
+  display:none;place-items:center;cursor:pointer;transition:opacity .2s}
+.et-panah svg{width:18px;height:18px}
+.et-prev{left:-20px}
+.et-next{right:-20px}
+.et-panah:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.et-panah:disabled{opacity:0;pointer-events:none}
+.et-panah:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+@media(min-width:640px){.et-panah{display:grid}}
+.et-panah[hidden]{display:none}
+.et-titik{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:10px}
+.et-titik[hidden]{display:none}
+.et-titik button{width:24px;height:24px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
+.et-titik button::after{content:"";width:8px;height:8px;border-radius:100px;background:var(--line);transition:width .25s,background-color .25s}
+.et-titik button:hover::after{background:var(--ink-3)}
+.et-titik button[aria-current="true"]{width:34px}
+.et-titik button[aria-current="true"]::after{width:24px;background:var(--blue)}
+.et-titik button:focus-visible{outline:3px solid var(--ring);outline-offset:-2px;border-radius:100px}
 .et-kosong{margin-top:26px}
 .et-kosong[hidden]{display:none}
 /* ---------- atur posisi gambar (logo kotak / foto bulat) sebelum dipasang ---------- */
@@ -3343,7 +3372,14 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
       </div>
     </div>
     <p class="et-hasil" id="etHasil" aria-live="polite"></p>
-    <div class="grid" id="etalaseGrid"></div>
+    <!-- karosel: kartu berderet ke samping (3/2/1 per halaman), bullet = jumlah halaman.
+         Komunitas bertambah → bullet bertambah, tinggi bagian tetap. Diatur 50-js-app. -->
+    <div class="et-karosel">
+      <button type="button" class="et-panah et-prev" id="etPrev" aria-label="Komunitas sebelumnya" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="grid" id="etalaseGrid" tabindex="0" aria-label="Daftar komunitas, geser ke samping untuk melihat lainnya"></div>
+      <button type="button" class="et-panah et-next" id="etNext" aria-label="Komunitas berikutnya" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <div class="et-titik" id="etTitik" hidden></div>
     <div class="empty et-kosong" id="etKosong" hidden>
       <h3 id="etKosongH">Belum ada komunitas yang cocok</h3>
       <p>Coba kata lain, atau buat halaman untuk komunitasmu sendiri.</p>
@@ -15132,8 +15168,73 @@ function hitung(){}
       }
       w.appendChild(c);
     });
+    /* CONTOH: komunitas tiruan supaya karosel & bullet-nya terlihat bekerja. Tanpa halaman
+       profil — tombolnya membuka halaman masuk. Hapus array ini kalau data asli sudah cukup. */
+    ETALASE_CONTOH.forEach(function(x){
+      w.insertAdjacentHTML('beforeend',
+        '<article class="ccard" data-contoh data-bentuk="' + esc(x[2]) + '">' +
+        '<div class="loc">' + esc(x[3]) + '</div>' +
+        '<div class="logo-sq baru" style="background-color:var(' + x[6] + ')" role="img" aria-label="Logo komunitas">' + esc(x[0]) + '</div>' +
+        '<h3>' + esc(x[1]) + '</h3><p class="desc">' + esc(x[4]) + '</p>' +
+        '<div class="row"><div><div class="mem">' + x[5] + ' anggota</div></div>' +
+        '<button type="button" class="btn sm" data-etalase="contoh">Lihat profil</button></div></article>');
+    });
+    w.scrollLeft = 0;
     saringEtalase();
   }
+  const ETALASE_CONTOH = [
+    ['GY', 'Asosiasi Petani Kopi Gayo', 'Asosiasi', 'Aceh Tengah, Aceh', 'Petani dan roaster kopi Gayo, mari saling kenal.', 48, '--green'],
+    ['HS', 'Himpunan Mahasiswa Sipil ITS', 'Himpunan', 'Kota Surabaya, Jawa Timur', 'Warga Sipil ITS lintas angkatan, gabung yuk!', 87, '--blue'],
+    ['P3', 'Ikatan Alumni SMAN 3 Yogyakarta', 'Ikatan Alumni', 'Kota Yogyakarta, DI Yogyakarta', 'Padmanaba lintas angkatan, ayo pulang ke rumah.', 134, '--orange'],
+    ['LM', 'Komunitas Pelari Medan', 'Organisasi', 'Kota Medan, Sumatera Utara', 'Lari pagi tiap Minggu, kenalan dulu di sini.', 63, '--green'],
+    ['PL', 'Perhimpunan Pelajar Indonesia Leiden', 'Organisasi', 'Leiden, Belanda', 'Pelajar Indonesia di Leiden, mari terhubung.', 29, '--blue'],
+    ['FK', 'Forum Kreatif Bali', 'Organisasi', 'Kota Denpasar, Bali', 'Desainer, fotografer, dan pembuat konten Bali.', 51, '--orange']
+  ];
+
+  /* karosel etalase: hitung kartu per halaman dari lebar nyata, bullet = jumlah halaman */
+  function karosel(){
+    const w = document.getElementById('etalaseGrid'), titik = document.getElementById('etTitik');
+    const prev = document.getElementById('etPrev'), next = document.getElementById('etNext');
+    if(!w || !titik) return;
+    const kartu = [].slice.call(w.querySelectorAll('.ccard:not([hidden])'));
+    const lebar = kartu.length ? kartu[0].offsetWidth : 0;
+    if(w.hidden || !lebar){ titik.hidden = prev.hidden = next.hidden = true; return; }
+    const gap = parseFloat(getComputedStyle(w).columnGap) || 0;
+    const per = Math.max(1, Math.round((w.clientWidth + gap) / (lebar + gap)));
+    const hal = Math.ceil(kartu.length / per);
+    titik.hidden = prev.hidden = next.hidden = hal < 2;
+    if(titik.children.length !== hal){
+      let h = '';
+      for(let i = 0; i < hal; i++) h += '<button type="button" data-hal="' + i + '" aria-label="Halaman ' + (i + 1) + ' dari ' + hal + '"></button>';
+      titik.innerHTML = h;
+    }
+    const maks = w.scrollWidth - w.clientWidth;
+    const kini = w.scrollLeft >= maks - 4 ? hal - 1 : Math.round(w.scrollLeft / ((lebar + gap) * per));
+    [].forEach.call(titik.children, function(b, i){ b.setAttribute('aria-current', i === kini ? 'true' : 'false'); });
+    prev.disabled = kini <= 0;
+    next.disabled = kini >= hal - 1;
+    w.dataset.per = per; w.dataset.kini = kini;
+  }
+  function karoselKe(i){
+    const w = document.getElementById('etalaseGrid');
+    const kartu = [].slice.call(w.querySelectorAll('.ccard:not([hidden])'));
+    const k = kartu[Math.max(0, i) * (+w.dataset.per || 1)];
+    if(k) w.scrollTo({ left: k.offsetLeft - kartu[0].offsetLeft, behavior: 'smooth' });
+  }
+  (function(){
+    const w = document.getElementById('etalaseGrid');
+    if(!w) return;
+    let raf = 0;
+    w.addEventListener('scroll', function(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(karosel); }, { passive: true });
+    if(window.ResizeObserver) new ResizeObserver(karosel).observe(w);
+    window.addEventListener('resize', karosel);
+    document.addEventListener('click', function(e){
+      const t = e.target.closest('#etTitik [data-hal]');
+      if(t) return karoselKe(+t.dataset.hal);
+      if(e.target.closest('#etPrev')) return karoselKe((+w.dataset.kini || 0) - 1);
+      if(e.target.closest('#etNext')) return karoselKe((+w.dataset.kini || 0) + 1);
+    });
+  })();
 
   /* cari di etalase beranda: cocokkan tiap kata dengan nama, alias, lokasi, bentuk, dan ajakan kartu */
   function normal(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
@@ -15155,6 +15256,8 @@ function hitung(){}
     w.hidden = !!q && !tampil;
     if(!kosong.hidden) document.getElementById('etKosongH').textContent = 'Belum ada komunitas yang cocok dengan “' + inp.value.trim() + '”';
     document.getElementById('etHasil').textContent = q ? (tampil ? 'Menampilkan ' + tampil + ' dari ' + kartu.length + ' komunitas' : '') : '';
+    w.scrollLeft = 0;
+    karosel();
   }
   document.addEventListener('input', function(e){ if(e.target.id === 'etCari') saringEtalase(); });
   document.addEventListener('click', function(e){
@@ -15196,6 +15299,7 @@ function hitung(){}
       if(window.KolavoBukaKomunitasDibuat) window.KolavoBukaKomunitasDibuat();
       return;
     }
+    if(et && et.dataset.etalase === 'contoh'){ window.KolavoKeMasuk('nav'); return; }
     if(et && et.dataset.etalase === 'l-dibuat'){
       /* komunitas buatanmu sendiri: sudah masuk → langsung halamannya; belum → masuk dulu */
       if(App().masuk && window.KolavoBukaKomunitasDibuat) window.KolavoBukaKomunitasDibuat();

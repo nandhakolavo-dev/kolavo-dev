@@ -140,7 +140,14 @@
       </div>
     </div>
     <p class="et-hasil" id="etHasil" aria-live="polite"></p>
-    <div class="grid" id="etalaseGrid"></div>
+    <!-- karosel: kartu berderet ke samping (3/2/1 per halaman), bullet = jumlah halaman.
+         Komunitas bertambah → bullet bertambah, tinggi bagian tetap. Diatur 50-js-app. -->
+    <div class="et-karosel">
+      <button type="button" class="et-panah et-prev" id="etPrev" aria-label="Komunitas sebelumnya" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="grid" id="etalaseGrid" tabindex="0" aria-label="Daftar komunitas, geser ke samping untuk melihat lainnya"></div>
+      <button type="button" class="et-panah et-next" id="etNext" aria-label="Komunitas berikutnya" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <div class="et-titik" id="etTitik" hidden></div>
     <div class="empty et-kosong" id="etKosong" hidden>
       <h3 id="etKosongH">Belum ada komunitas yang cocok</h3>
       <p>Coba kata lain, atau buat halaman untuk komunitasmu sendiri.</p>
