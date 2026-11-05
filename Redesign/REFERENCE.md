@@ -1924,5 +1924,7 @@ diterapkan ke prototipe kecuali disebut.
   (kartu berikutnya mengintip 14%). Bullet `#etTitik` = jumlah halaman, dihitung ulang dari
   lebar nyata oleh `karosel()` (50-js-app) tiap scroll/resize/saring; panah `#etPrev/#etNext`
   hanya ≥640 px dan hilang bila cuma satu halaman. Komunitas bertambah → bullet bertambah,
-  tinggi bagian tetap. **Sampel:** `ETALASE_CONTOH` (6 komunitas tiruan, `data-contoh`, tombol
+  tinggi bagian tetap. Bullet dibatasi **5 terlihat** (jendela 128 px, jalurnya digeser
+  `translateX` mengikuti halaman aktif); bullet di tepi jendela mengecil (`data-uk="kecil"`)
+  sebagai tanda masih ada halaman di arah itu — di halaman pertama/terakhir tepinya normal. **Sampel:** `ETALASE_CONTOH` (6 komunitas tiruan, `data-contoh`, tombol
   → halaman masuk) hanya untuk menunjukkan paginasi — hapus bila data asli sudah cukup.

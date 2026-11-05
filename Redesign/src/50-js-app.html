@@ -224,14 +224,26 @@
     const per = Math.max(1, Math.round((w.clientWidth + gap) / (lebar + gap)));
     const hal = Math.ceil(kartu.length / per);
     titik.hidden = prev.hidden = next.hidden = hal < 2;
-    if(titik.children.length !== hal){
+    let jalur = titik.firstElementChild;
+    if(!jalur || jalur.children.length !== hal){
       let h = '';
       for(let i = 0; i < hal; i++) h += '<button type="button" data-hal="' + i + '" aria-label="Halaman ' + (i + 1) + ' dari ' + hal + '"></button>';
-      titik.innerHTML = h;
+      titik.innerHTML = '<div class="et-titik-jalur">' + h + '</div>';
+      jalur = titik.firstElementChild;
     }
     const maks = w.scrollWidth - w.clientWidth;
     const kini = w.scrollLeft >= maks - 4 ? hal - 1 : Math.round(w.scrollLeft / ((lebar + gap) * per));
-    [].forEach.call(titik.children, function(b, i){ b.setAttribute('aria-current', i === kini ? 'true' : 'false'); });
+    /* paling banyak 5 bullet terlihat; jendelanya ikut bergeser bersama halaman aktif.
+       Bullet di tepi jendela mengecil = masih ada halaman di arah itu. */
+    const MAKS = 5, geser = hal > MAKS, awal = geser ? Math.max(0, Math.min(kini - 2, hal - MAKS)) : 0;
+    titik.classList.toggle('geser', geser);
+    jalur.style.transform = geser ? 'translateX(' + (-awal * 26) + 'px)' : '';
+    [].forEach.call(jalur.children, function(b, i){
+      b.setAttribute('aria-current', i === kini ? 'true' : 'false');
+      const tepi = geser && ((i === awal && awal > 0) || (i === awal + MAKS - 1 && awal + MAKS < hal));
+      if(tepi) b.dataset.uk = 'kecil'; else delete b.dataset.uk;
+      b.tabIndex = geser && (i < awal || i >= awal + MAKS) ? -1 : 0;
+    });
     prev.disabled = kini <= 0;
     next.disabled = kini >= hal - 1;
     w.dataset.per = per; w.dataset.kini = kini;

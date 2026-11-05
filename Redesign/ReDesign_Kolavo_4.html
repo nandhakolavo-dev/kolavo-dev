@@ -2267,13 +2267,16 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .et-panah:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 @media(min-width:640px){.et-panah{display:grid}}
 .et-panah[hidden]{display:none}
-.et-titik{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:10px}
+.et-titik{display:flex;justify-content:center;margin:10px auto 0;overflow:hidden}
+/* >5 halaman: jendela selebar 5 bullet (5x24 + 4x2 gap), jalurnya digeser lewat transform */
+.et-titik.geser{justify-content:flex-start;width:128px}
+.et-titik-jalur{display:flex;gap:2px;flex:none;transition:transform .3s ease}
 .et-titik[hidden]{display:none}
 .et-titik button{width:24px;height:24px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
-.et-titik button::after{content:"";width:8px;height:8px;border-radius:100px;background:var(--line);transition:width .25s,background-color .25s}
+.et-titik button::after{content:"";width:8px;height:8px;border-radius:100px;background:var(--line);transition:width .25s,height .25s,background-color .25s}
+.et-titik button[data-uk="kecil"]::after{width:5px;height:5px}
 .et-titik button:hover::after{background:var(--ink-3)}
-.et-titik button[aria-current="true"]{width:34px}
-.et-titik button[aria-current="true"]::after{width:24px;background:var(--blue)}
+.et-titik button[aria-current="true"]::after{width:18px;background:var(--blue)}
 .et-titik button:focus-visible{outline:3px solid var(--ring);outline-offset:-2px;border-radius:100px}
 .et-kosong{margin-top:26px}
 .et-kosong[hidden]{display:none}
@@ -15203,14 +15206,26 @@ function hitung(){}
     const per = Math.max(1, Math.round((w.clientWidth + gap) / (lebar + gap)));
     const hal = Math.ceil(kartu.length / per);
     titik.hidden = prev.hidden = next.hidden = hal < 2;
-    if(titik.children.length !== hal){
+    let jalur = titik.firstElementChild;
+    if(!jalur || jalur.children.length !== hal){
       let h = '';
       for(let i = 0; i < hal; i++) h += '<button type="button" data-hal="' + i + '" aria-label="Halaman ' + (i + 1) + ' dari ' + hal + '"></button>';
-      titik.innerHTML = h;
+      titik.innerHTML = '<div class="et-titik-jalur">' + h + '</div>';
+      jalur = titik.firstElementChild;
     }
     const maks = w.scrollWidth - w.clientWidth;
     const kini = w.scrollLeft >= maks - 4 ? hal - 1 : Math.round(w.scrollLeft / ((lebar + gap) * per));
-    [].forEach.call(titik.children, function(b, i){ b.setAttribute('aria-current', i === kini ? 'true' : 'false'); });
+    /* paling banyak 5 bullet terlihat; jendelanya ikut bergeser bersama halaman aktif.
+       Bullet di tepi jendela mengecil = masih ada halaman di arah itu. */
+    const MAKS = 5, geser = hal > MAKS, awal = geser ? Math.max(0, Math.min(kini - 2, hal - MAKS)) : 0;
+    titik.classList.toggle('geser', geser);
+    jalur.style.transform = geser ? 'translateX(' + (-awal * 26) + 'px)' : '';
+    [].forEach.call(jalur.children, function(b, i){
+      b.setAttribute('aria-current', i === kini ? 'true' : 'false');
+      const tepi = geser && ((i === awal && awal > 0) || (i === awal + MAKS - 1 && awal + MAKS < hal));
+      if(tepi) b.dataset.uk = 'kecil'; else delete b.dataset.uk;
+      b.tabIndex = geser && (i < awal || i >= awal + MAKS) ? -1 : 0;
+    });
     prev.disabled = kini <= 0;
     next.disabled = kini >= hal - 1;
     w.dataset.per = per; w.dataset.kini = kini;

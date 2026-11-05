@@ -2224,13 +2224,16 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .et-panah:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 @media(min-width:640px){.et-panah{display:grid}}
 .et-panah[hidden]{display:none}
-.et-titik{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:10px}
+.et-titik{display:flex;justify-content:center;margin:10px auto 0;overflow:hidden}
+/* >5 halaman: jendela selebar 5 bullet (5x24 + 4x2 gap), jalurnya digeser lewat transform */
+.et-titik.geser{justify-content:flex-start;width:128px}
+.et-titik-jalur{display:flex;gap:2px;flex:none;transition:transform .3s ease}
 .et-titik[hidden]{display:none}
 .et-titik button{width:24px;height:24px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
-.et-titik button::after{content:"";width:8px;height:8px;border-radius:100px;background:var(--line);transition:width .25s,background-color .25s}
+.et-titik button::after{content:"";width:8px;height:8px;border-radius:100px;background:var(--line);transition:width .25s,height .25s,background-color .25s}
+.et-titik button[data-uk="kecil"]::after{width:5px;height:5px}
 .et-titik button:hover::after{background:var(--ink-3)}
-.et-titik button[aria-current="true"]{width:34px}
-.et-titik button[aria-current="true"]::after{width:24px;background:var(--blue)}
+.et-titik button[aria-current="true"]::after{width:18px;background:var(--blue)}
 .et-titik button:focus-visible{outline:3px solid var(--ring);outline-offset:-2px;border-radius:100px}
 .et-kosong{margin-top:26px}
 .et-kosong[hidden]{display:none}
