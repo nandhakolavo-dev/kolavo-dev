@@ -1243,6 +1243,12 @@ kartu Advance = Buat (lebar penuh) + ikon kalkulator bulat 52 px (`.harga-kalk`,
 tooltip `data-tip`), satu baris. Peninjau satu baris (label kiri, stepper kanan) di atas durasi; durasi jadi segmen 4 kolom
 sama lebar (`.kalk-seg`) dengan label "Harga normal / Hemat 5% / Hemat 10%". "Kembali ke paket" dihapus.
 
+**Durasi 3 bulan di pop up langganan Advance dashboard (8 Nov 2026).** Segmen durasi di
+`50-js-sekretariat` (`[data-sb-durasi]`) jadi 5: 1 · **3** · 6 · 12 bulan · 2 tahun. 3 bulan = harga
+normal (diskon 0%, sesuai aturan 1–5 bulan di `KolavoHarga`; label abu seperti 1 bulan). Grid
+`.kalk-durasi:has([data-sb-durasi])` = 5 kolom `minmax(0,1fr)`; di <560 px label kecil boleh dua
+baris. Kalkulator beranda (`#kalkBulan`) belum diubah — tetap 4 opsi.
+
 ## Pisah landing vs Kolavo App (14 Okt 2026) — rencana: `PROMPT-APP.md`
 
 - **A1 · dua mode di router.** `KolavoApp.mode` = `'landing'` (hanya `scrBeranda`) atau
