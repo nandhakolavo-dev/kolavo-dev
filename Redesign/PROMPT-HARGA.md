@@ -28,7 +28,7 @@ Verifikasi lewat `javascript_tool` (angka kalkulator), satu screenshot di akhir.
   `biaya_peninjau = 15.000 + 3.000 × (peninjau − 1)`
 
 **Diskon durasi (pembelian pertama).**
-- 1–5 bulan: 0% · 6–12 bulan: 5% · langsung 2 tahun (24 bulan): 10%
+- 1–2 bulan: 0% · 3–12 bulan: 5% (3 bulan ditambah 8 Nov 2026) · langsung 2 tahun (24 bulan): 10%
 - Pilihan di kalkulator: 1 bulan, 6 bulan, 12 bulan, 2 tahun.
 - `total = (biaya_anggota + biaya_peninjau) × bulan × (1 − diskon)`
 

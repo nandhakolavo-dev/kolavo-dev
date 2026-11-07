@@ -1244,8 +1244,8 @@ tooltip `data-tip`), satu baris. Peninjau satu baris (label kiri, stepper kanan)
 sama lebar (`.kalk-seg`) dengan label "Harga normal / Hemat 5% / Hemat 10%". "Kembali ke paket" dihapus.
 
 **Durasi 3 bulan di pop up langganan Advance dashboard (8 Nov 2026).** Segmen durasi di
-`50-js-sekretariat` (`[data-sb-durasi]`) jadi 5: 1 · **3** · 6 · 12 bulan · 2 tahun. 3 bulan = harga
-normal (diskon 0%, sesuai aturan 1–5 bulan di `KolavoHarga`; label abu seperti 1 bulan). Grid
+`50-js-sekretariat` (`[data-sb-durasi]`) jadi 5: 1 · **3** · 6 · 12 bulan · 2 tahun. 3 bulan = **Hemat
+5%** — aturan diskon `KolavoHarga` diubah: 1–2 bulan 0% · 3–12 bulan 5% · 24 bulan 10%. Grid
 `.kalk-durasi:has([data-sb-durasi])` = 5 kolom `minmax(0,1fr)`; di <560 px label kecil boleh dua
 baris. Kalkulator beranda (`#kalkBulan`) belum diubah — tetap 4 opsi.
 
