@@ -1480,8 +1480,8 @@
         '<p class="sek-kecil sb-poin-k">Satu langganan untuk komunitas — tiap pengurus yang kamu undang memakainya dengan akunnya sendiri.</p>';
     const durasi = tambah ? '' :
       '<div class="sb-baris-k"><span class="kalk-l"><span class="kalk-lt">Durasi langganan</span></span>' +
-        '<div class="kalk-durasi" role="radiogroup" aria-label="Durasi langganan">' + [[1, 'Harga normal'], [3, 'Hemat 5%'], [6, 'Hemat 5%'], [12, 'Hemat 5%'], [24, 'Hemat 10%']].map(function(d){
-          return '<button type="button" class="kalk-seg' + (B.bulan === d[0] ? ' on' : '') + '" role="radio" aria-checked="' + (B.bulan === d[0]) + '" data-sb-durasi="' + d[0] + '">' + durasiTeks(d[0]) + '<small>' + d[1] + '</small></button>';
+        '<div class="kalk-durasi" role="radiogroup" aria-label="Durasi langganan">' + [[1, ''], [3, 'Hemat 5%'], [6, 'Hemat 5%'], [12, 'Hemat 5%'], [24, 'Hemat 10%']].map(function(d){
+          return '<button type="button" class="kalk-seg' + (B.bulan === d[0] ? ' on' : '') + '" role="radio" aria-checked="' + (B.bulan === d[0]) + '" data-sb-durasi="' + d[0] + '">' + durasiTeks(d[0]) + (d[1] ? '<small>' + d[1] + '</small>' : '') + '</button>';
         }).join('') + '</div></div>';
     return '<div class="sb-grid"><div class="sb-kiri">' + kiri + '</div>' +
       '<div class="sb-kanan"><p class="sek-lbl">' + (tambah ? 'Kapasitas baru' : 'Atur kapasitas') + '</p>' +

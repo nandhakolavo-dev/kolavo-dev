@@ -2933,7 +2933,6 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .kalk-seg[data-bulan] small{white-space:normal;text-align:center;line-height:1.25}
 .kalk-seg{display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:center;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);transition:border-color .15s,background .15s;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .kalk-seg small{font-size:11px;font-weight:500;color:var(--green)}
-.kalk-seg[data-bulan="1"] small,.kalk-seg[data-sb-durasi="1"] small{color:var(--ink-3)}
 .kalk-seg:hover{border-color:var(--blue)}
 .kalk-seg.on{background:var(--blue-wash);border-color:var(--blue);color:var(--blue-ink);box-shadow:inset 0 0 0 1px var(--blue)}
 .kalk-seg:focus-visible{outline:3px solid var(--ring)}
@@ -3560,7 +3559,7 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
               <div>
                 <span class="kalk-l"><span class="kalk-lt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span id="kalkBL">Durasi langganan</span></span></span>
                 <div class="kalk-durasi" id="kalkBulan" role="radiogroup" aria-labelledby="kalkBL">
-                  <button type="button" class="kalk-seg on" role="radio" aria-checked="true" data-bulan="1">1 bulan<small>Harga normal</small></button>
+                  <button type="button" class="kalk-seg on" role="radio" aria-checked="true" data-bulan="1">1 bulan</button>
                   <button type="button" class="kalk-seg" role="radio" aria-checked="false" data-bulan="3">3 bulan<small>Hemat 5%</small></button>
                   <button type="button" class="kalk-seg" role="radio" aria-checked="false" data-bulan="6">6 bulan<small>Hemat 5%</small></button>
                   <button type="button" class="kalk-seg" role="radio" aria-checked="false" data-bulan="12">12 bulan<small>Hemat 5%</small></button>
@@ -14407,8 +14406,8 @@ function hitung(){}
         '<p class="sek-kecil sb-poin-k">Satu langganan untuk komunitas — tiap pengurus yang kamu undang memakainya dengan akunnya sendiri.</p>';
     const durasi = tambah ? '' :
       '<div class="sb-baris-k"><span class="kalk-l"><span class="kalk-lt">Durasi langganan</span></span>' +
-        '<div class="kalk-durasi" role="radiogroup" aria-label="Durasi langganan">' + [[1, 'Harga normal'], [3, 'Hemat 5%'], [6, 'Hemat 5%'], [12, 'Hemat 5%'], [24, 'Hemat 10%']].map(function(d){
-          return '<button type="button" class="kalk-seg' + (B.bulan === d[0] ? ' on' : '') + '" role="radio" aria-checked="' + (B.bulan === d[0]) + '" data-sb-durasi="' + d[0] + '">' + durasiTeks(d[0]) + '<small>' + d[1] + '</small></button>';
+        '<div class="kalk-durasi" role="radiogroup" aria-label="Durasi langganan">' + [[1, ''], [3, 'Hemat 5%'], [6, 'Hemat 5%'], [12, 'Hemat 5%'], [24, 'Hemat 10%']].map(function(d){
+          return '<button type="button" class="kalk-seg' + (B.bulan === d[0] ? ' on' : '') + '" role="radio" aria-checked="' + (B.bulan === d[0]) + '" data-sb-durasi="' + d[0] + '">' + durasiTeks(d[0]) + (d[1] ? '<small>' + d[1] + '</small>' : '') + '</button>';
         }).join('') + '</div></div>';
     return '<div class="sb-grid"><div class="sb-kiri">' + kiri + '</div>' +
       '<div class="sb-kanan"><p class="sek-lbl">' + (tambah ? 'Kapasitas baru' : 'Atur kapasitas') + '</p>' +

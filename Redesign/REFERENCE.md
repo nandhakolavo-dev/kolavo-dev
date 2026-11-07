@@ -1250,7 +1250,8 @@ sama lebar (`.kalk-seg`) dengan label "Harga normal / Hemat 5% / Hemat 10%". "Ke
 baris. Kalkulator beranda (`#kalkBulan`) ikut 5 opsi (`data-bulan="3"`, Hemat 5%); di sana label kecil
 selalu boleh dua baris karena kolomnya hanya ~74 px.
 Revisi: segmen durasi (`.kalk-seg`, beranda & dashboard) jadi **kotak terpisah** — wadah tanpa
-bingkai, gap 8, tiap kotak garis `--line` radius 12; terpilih = garis `--blue` 2 px + latar `--blue-wash`.
+bingkai, gap 8, tiap kotak garis `--line` radius 12; terpilih = garis `--blue` 2 px + latar `--blue-wash`. 1 bulan tanpa label kecil (tidak ada
+"Harga normal"); kotaknya tetap setinggi yang lain, teks di tengah.
 
 ## Pisah landing vs Kolavo App (14 Okt 2026) — rencana: `PROMPT-APP.md`
 
