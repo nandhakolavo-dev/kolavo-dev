@@ -1247,7 +1247,8 @@ sama lebar (`.kalk-seg`) dengan label "Harga normal / Hemat 5% / Hemat 10%". "Ke
 `50-js-sekretariat` (`[data-sb-durasi]`) jadi 5: 1 · **3** · 6 · 12 bulan · 2 tahun. 3 bulan = **Hemat
 5%** — aturan diskon `KolavoHarga` diubah: 1–2 bulan 0% · 3–12 bulan 5% · 24 bulan 10%. Grid
 `.kalk-durasi:has([data-sb-durasi])` = 5 kolom `minmax(0,1fr)`; di <560 px label kecil boleh dua
-baris. Kalkulator beranda (`#kalkBulan`) belum diubah — tetap 4 opsi.
+baris. Kalkulator beranda (`#kalkBulan`) ikut 5 opsi (`data-bulan="3"`, Hemat 5%); di sana label kecil
+selalu boleh dua baris karena kolomnya hanya ~74 px.
 
 ## Pisah landing vs Kolavo App (14 Okt 2026) — rencana: `PROMPT-APP.md`
 
