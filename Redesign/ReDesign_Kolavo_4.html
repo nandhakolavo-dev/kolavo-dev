@@ -7830,8 +7830,7 @@ function hitung(){}
       const m = D.mem[n] || { nama: n };
       /* panggilan pemilik diambil dari namanya (dashboard mengisinya "Kamu") */
       const o = { n: n, pg: n === D.aku ? '' : (m.panggil || ''), full: m.full || '', k: m.kerja || '—', d: m.kota || '—', a: m.tahun || '', j: (m.tags || []).slice(), id: m.id || '', aku: !!m.aku,
-        s: m.sejak || '', beri: m.beri || '', cari: m.cari || '', alasan: m.alasan || '', sosmed: (m.sosmed || []).slice(),
-        jw: (m.jawaban || []).filter(function(j){ return !j.kosong; }) };
+        s: m.sejak || '', beri: m.beri || '', cari: m.cari || '', alasan: m.alasan || '', sosmed: (m.sosmed || []).slice() };
       /* label kelompok jawaban (dashboard › Kelompokkan) jadi sumbu saring tambahan */
       return D.kelompokOrang ? Object.assign(o, D.kelompokOrang(n)) : o;
     });
@@ -8510,7 +8509,13 @@ function hitung(){}
       (sejak ? '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>' + sejak + '</span>' : '');
 
     gambarKenal(nama, o);
-    gambarJawab(o);
+    /* anggota lain: jawaban disusun jawabPendaftaran() dari pertanyaan komunitas yang dibuka
+       (data dashboard di komunitas sendiri, selain itu data contoh orangnya). Nama panggilan
+       tidak diulang — sudah jadi judul profil. */
+    const tq = (kini && kini.tanya) || [];
+    gambarJawab(o.aku ? o : Object.assign({}, o, { jw: jawabPendaftaran(nama, o).filter(function(r, i){
+      return tq[i] && tq[i].id !== 'nickname' && r[1] && r[1] !== '—';
+    }).map(function(r){ return { judul: r[0], nilai: r[1] }; }) }));
 
     const bio = el('agBio');
     /* V4: memberi & mengambil — profil sendiri punya dua jawaban berlabel */
@@ -8550,9 +8555,7 @@ function hitung(){}
     sec.hidden = !jw.length;
     if(!jw.length){ el('agJawab').innerHTML = ''; return; }
     el('agJawabH').textContent = 'Jawaban di ' + (kini ? kini.nama : 'komunitas ini');
-    el('agJawabSub').textContent = o.aku
-      ? 'Jawabanmu ke pengurus komunitas ini. Di komunitas lain kamu menjawab terpisah.'
-      : 'Jawabannya ke pengurus komunitas ini saat bergabung.';
+    el('agJawabSub').textContent = 'Jawaban formulir pendaftaran, khusus untuk komunitas ini.';
     el('agJawab').innerHTML = jw.map(function(j){
       const v = String(j.nilai);
       return '<div class="kl-jawab-row' + (v.length > 40 ? ' panjang' : '') + '"><span class="kl-jawab-q">' + esc(j.judul) + '</span>' +

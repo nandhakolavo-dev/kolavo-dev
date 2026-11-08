@@ -1659,7 +1659,10 @@ kamu menerima ajakan kenalannya"; media sosial "terbuka untuk anggota yang sudah
   `App.jawabanTersimpan[kelas]` — **bukan** formulir `#gabungList`, yang satu untuk semua komunitas
   dan dulu membuat profil sendiri ikut jawaban komunitas terakhir yang dibuka. Orang yang sama
   menjawab (dan dipanggil) berbeda di tiap komunitas. Jawaban > 40 huruf tidak jadi tag, cuma
-  tampil berlabel. Anggota di komunitas buatan sendiri memakai `m.jawaban` dashboard.
+  tampil berlabel. Anggota lain memakai `jawabPendaftaran()` (dulu untuk kotak Profil Komunitas
+  yang dihapus 18 Okt): jawaban dashboard di komunitas sendiri, selain itu tahun (`o.a`) + contoh
+  `ISIAN_CONTOH` per pertanyaan — tampil di semua status kenalan. Keterangan bagian:
+  "Jawaban formulir pendaftaran, khusus untuk komunitas ini." (nada formal, bukan menjelaskan ke pengguna).
 - **Anggota contoh komunitas baru menyamai acuan.** `ANGGOTA_CONTOH` kini membawa pekerjaan dari
   pilihan Lengkapi (Dokter, Guru, Konsultan, Teknisi, …), tahun, dan "Bisa dibagikan"; ditambah
   `CARI_CONTOH` (Yang dicari), `GABUNG_CONTOH` (jawaban alasan bergabung), dan "Anggota sejak"
