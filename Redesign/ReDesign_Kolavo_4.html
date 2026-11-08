@@ -2928,7 +2928,7 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .kalk-susun > div:first-child{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .kalk-susun > div:first-child .kalk-l{margin-bottom:0}
 .kalk-durasi:has(.kalk-seg){display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.kalk-durasi:has([data-sb-durasi]),.kalk-durasi:has([data-bulan]){grid-template-columns:repeat(5,minmax(0,1fr))}
+.kalk-durasi:has([data-sb-durasi]),.kalk-durasi:has([data-bulan]){grid-template-columns:repeat(4,minmax(0,1fr))}
 .kalk-seg[data-bulan]{padding-inline:2px}
 .kalk-seg[data-bulan] small{white-space:normal;text-align:center;line-height:1.25}
 .kalk-seg{display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:center;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);transition:border-color .15s,background .15s;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -3559,8 +3559,7 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
               <div>
                 <span class="kalk-l"><span class="kalk-lt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span id="kalkBL">Durasi langganan</span></span></span>
                 <div class="kalk-durasi" id="kalkBulan" role="radiogroup" aria-labelledby="kalkBL">
-                  <button type="button" class="kalk-seg on" role="radio" aria-checked="true" data-bulan="1">1 bulan</button>
-                  <button type="button" class="kalk-seg" role="radio" aria-checked="false" data-bulan="3">3 bulan<small>Hemat 5%</small></button>
+                  <button type="button" class="kalk-seg on" role="radio" aria-checked="true" data-bulan="3">3 bulan</button>
                   <button type="button" class="kalk-seg" role="radio" aria-checked="false" data-bulan="6">6 bulan<small>Hemat 5%</small></button>
                   <button type="button" class="kalk-seg" role="radio" aria-checked="false" data-bulan="12">12 bulan<small>Hemat 5%</small></button>
                   <button type="button" class="kalk-seg" role="radio" aria-checked="false" data-bulan="24">2 tahun<small>Hemat 10%</small></button>
@@ -5507,7 +5506,7 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
      anggota  : ditagih per kelipatan 10, 30–1.000; SEMUA anggota kena tarif
      tarif(n) : 199 − ((n − 30) / 10 × 0,13)   ← penurunan 0,13 per 10 anggota (17 Okt 2026; dulu 0,04167)
      peninjau : 15.000 untuk yang pertama + 3.000 tiap tambahan, per bulan
-     diskon   : 1–2 bulan 0% · 3–12 bulan 5% · langsung 2 tahun (24 bulan) 10% (pembelian pertama)
+     diskon   : 3 bulan 0% · 6–12 bulan 5% · langsung 2 tahun (24 bulan) 10% (pembelian pertama)
    Dibuka ke window.KolavoHarga supaya angkanya bisa diuji tanpa DOM.
    ============================================================ */
 (function(){
@@ -5520,7 +5519,7 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
     const biayaAnggota = n * tarif;
     const biayaPeninjau = PENINJAU_1 + PENINJAU_N * (p - 1);
     const perBulan = biayaAnggota + biayaPeninjau;
-    const diskon = b >= 24 ? 0.10 : b >= 3 ? 0.05 : 0;
+    const diskon = b >= 24 ? 0.10 : b >= 6 ? 0.05 : 0;
     const kotor = perBulan * b;
     return { n: n, p: p, bulan: b, tarif: tarif, biayaAnggota: biayaAnggota, biayaPeninjau: biayaPeninjau,
              perBulan: perBulan, diskon: diskon, potongan: kotor * diskon, total: Math.round(kotor * (1 - diskon)) };
@@ -5533,7 +5532,7 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
   const rp = function(x){ return 'Rp ' + Math.round(x).toLocaleString('id-ID'); };
   const rpTarif = function(x){ return 'Rp ' + x.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   const durasi = function(b){ return b % 12 === 0 && b >= 24 ? (b / 12) + ' tahun' : b + ' bulan'; };
-  let peninjau = 1, bulan = 1;
+  let peninjau = 1, bulan = 3;
 
   function gambar(){
     const h = hitung(+geser.value, peninjau, bulan);
@@ -5556,7 +5555,7 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
     el('kalkHero').textContent = rp(h.total / h.bulan);
     el('kalkHeroKet').textContent = h.diskon
       ? 'Rata-rata per bulan dengan diskon ' + Math.round(h.diskon * 100) + '% · total ' + durasi(h.bulan) + ' ' + rp(h.total)
-      : h.n.toLocaleString('id-ID') + ' anggota dan ' + h.p + ' peninjau, ditagih bulanan';
+      : h.n.toLocaleString('id-ID') + ' anggota dan ' + h.p + ' peninjau · total ' + durasi(h.bulan) + ' ' + rp(h.total);
     el('kalkPreset').querySelectorAll('[data-n]').forEach(function(c){ c.classList.toggle('on', +c.dataset.n === h.n); });
   }
   geser.addEventListener('input', gambar);
@@ -14406,7 +14405,7 @@ function hitung(){}
         '<p class="sek-kecil sb-poin-k">Satu langganan untuk komunitas — tiap pengurus yang kamu undang memakainya dengan akunnya sendiri.</p>';
     const durasi = tambah ? '' :
       '<div class="sb-baris-k"><span class="kalk-l"><span class="kalk-lt">Durasi langganan</span></span>' +
-        '<div class="kalk-durasi" role="radiogroup" aria-label="Durasi langganan">' + [[1, ''], [3, 'Hemat 5%'], [6, 'Hemat 5%'], [12, 'Hemat 5%'], [24, 'Hemat 10%']].map(function(d){
+        '<div class="kalk-durasi" role="radiogroup" aria-label="Durasi langganan">' + [[3, ''], [6, 'Hemat 5%'], [12, 'Hemat 5%'], [24, 'Hemat 10%']].map(function(d){
           return '<button type="button" class="kalk-seg' + (B.bulan === d[0] ? ' on' : '') + '" role="radio" aria-checked="' + (B.bulan === d[0]) + '" data-sb-durasi="' + d[0] + '">' + durasiTeks(d[0]) + (d[1] ? '<small>' + d[1] + '</small>' : '') + '</button>';
         }).join('') + '</div></div>';
     return '<div class="sb-grid"><div class="sb-kiri">' + kiri + '</div>' +

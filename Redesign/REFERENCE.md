@@ -1938,3 +1938,9 @@ diterapkan ke prototipe kecuali disebut.
   `translateX` mengikuti halaman aktif); bullet di tepi jendela mengecil (`data-uk="kecil"`)
   sebagai tanda masih ada halaman di arah itu — di halaman pertama/terakhir tepinya normal. **Sampel:** `ETALASE_CONTOH` (6 komunitas tiruan, `data-contoh`, tombol
   → halaman masuk) hanya untuk menunjukkan paginasi — hapus bila data asli sudah cukup.
+
+**Revisi durasi (8 Nov 2026).** Opsi 1 bulan **dihapus** di beranda (`#kalkBulan`) dan dashboard
+(`[data-sb-durasi]`): pilihan kini 3 · 6 · 12 bulan · 2 tahun (grid 4 kolom, kotak terpisah). 3 bulan
+= harga normal tanpa label kecil, jadi bawaan kalkulator beranda. Diskon kembali: 3 bulan 0% ·
+6–12 bulan 5% · 24 bulan 10%. Keterangan hero tanpa diskon kini "… · total 3 bulan Rp …" (bukan
+"ditagih bulanan"). Catatan "3 bulan Hemat 5%" di atas sudah tidak berlaku.
