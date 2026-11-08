@@ -1638,6 +1638,9 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 @media(min-width:700px){.ag-nm{font-size:30px}}
 .ag-kerja{margin-top:6px;font-size:15px;color:var(--ink-2);line-height:1.5}
 .ag-head .tags{margin-top:12px}
+.ag-jawab{margin-top:12px;padding:8px 16px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.ag-jawab .kl-jawab-row+.kl-jawab-row{border-top:1px solid var(--line)}
+.ag-jawab .kl-jawab-row{padding:9px 0}
 .ag-bio{margin-top:20px;padding:16px 18px;border-radius:13px;background:var(--bg-alt);
   border:1px solid var(--line);font-size:14px;line-height:1.65;color:var(--ink-2)}
 .ag-catat{margin-top:24px;display:flex;gap:9px;align-items:flex-start;font-size:12.5px;
@@ -4315,6 +4318,13 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 
       <p class="ag-bio" id="agBio" hidden></p>
 
+      <!-- jawaban formulir gabung — milik komunitas ini, berbeda per komunitas -->
+      <section class="kom-sec" id="agJawabSec" hidden>
+        <h2 class="kom-h" id="agJawabH">Jawaban di komunitas ini</h2>
+        <p class="kom-sub" id="agJawabSub"></p>
+        <div class="ag-jawab" id="agJawab"></div>
+      </section>
+
       <!-- kesamaan dengan pengguna: alasan untuk mulai menyapa -->
       <section class="kom-sec ag-sama" id="agSamaSec" hidden>
         <h2 class="kom-h">Kesamaan denganmu</h2>
@@ -6758,6 +6768,29 @@ function hitung(){}
       });
   };
 
+  /* Jawaban gabung yang TERSIMPAN untuk satu komunitas (App.jawabanTersimpan[kelas]).
+     Jangan baca formulir #gabungList untuk profil: formulir itu satu untuk semua komunitas,
+     isinya ikut komunitas yang terakhir dibuka. Orang yang sama boleh menjawab beda di
+     tiap komunitas, jadi tiap komunitas membaca petanya sendiri. */
+  function tanyaKelas(kelas){
+    if(kelas === 'l-dibuat') return (App.dibuat || {}).tanya || [];
+    const l = document.querySelector('#direktori .ccard .logo-sq.' + kelas), k = l && l.closest('.ccard');
+    try { return JSON.parse((k && k.dataset.tanya) || '[]'); } catch(e) { return []; }
+  }
+  window.KolavoJawabanKomunitas = function(kelas, tanya){
+    const peta = (App.jawabanTersimpan || {})[kelas] || {};
+    return (tanya || tanyaKelas(kelas)).filter(function(t){
+      return t.id !== 'nickname' && String(peta[t.id] || '').trim();
+    }).map(function(t){
+      const v = String(peta[t.id]).trim(), judul = t.judul || 'Pertanyaan';
+      return { id: t.id, judul: judul, nilai: v, tag: /^\d{4}$/.test(v) ? judul + ' ' + v : v };
+    });
+  };
+  /* nama panggilan juga per komunitas — dijawab di formulir gabung tiap komunitas */
+  window.KolavoPanggilanDi = function(kelas){
+    return String(((App.jawabanTersimpan || {})[kelas] || {}).nickname || '').trim();
+  };
+
   /* ---------- validasi & simpan ---------- */
   const WAJIB = [
     { id: 'wa',       uji: function(e){ return e.value.replace(/\D/g,'').length >= 8; } },
@@ -6809,7 +6842,7 @@ function hitung(){}
       if(!kartu) return '';
       const nama = kartu.querySelector('h3').firstChild.textContent.trim(), alias = kartu.dataset.alias || '';
       const jumlah = (kartu.querySelector('.mem') || {}).textContent || '';
-      const jawab = App.komunitas && App.komunitas.kelas === kelas && window.KolavoJawaban ? window.KolavoJawaban() : [];
+      const jawab = window.KolavoJawabanKomunitas(kelas).map(function(j){ return j.tag; }).filter(function(v){ return v.length <= 40; });
       return '<div class="pf-item"><div class="pf-open" data-komunitas-anggota="' + kelas + '" role="button" tabindex="0" title="Buka halaman komunitas">' +
         '<span class="logo-sq ' + kelas + '" role="img" aria-label="Logo komunitas"></span>' +
         '<div class="t">' + (alias ? '<div class="al">' + alias + '</div>' : '') + '<div class="n">' + nama + '</div>' +
@@ -7797,7 +7830,8 @@ function hitung(){}
       const m = D.mem[n] || { nama: n };
       /* panggilan pemilik diambil dari namanya (dashboard mengisinya "Kamu") */
       const o = { n: n, pg: n === D.aku ? '' : (m.panggil || ''), full: m.full || '', k: m.kerja || '—', d: m.kota || '—', a: m.tahun || '', j: (m.tags || []).slice(), id: m.id || '', aku: !!m.aku,
-        s: m.sejak || '', beri: m.beri || '', cari: m.cari || '', alasan: m.alasan || '', sosmed: (m.sosmed || []).slice() };
+        s: m.sejak || '', beri: m.beri || '', cari: m.cari || '', alasan: m.alasan || '', sosmed: (m.sosmed || []).slice(),
+        jw: (m.jawaban || []).filter(function(j){ return !j.kosong; }) };
       /* label kelompok jawaban (dashboard › Kelompokkan) jadi sumbu saring tambahan */
       return D.kelompokOrang ? Object.assign(o, D.kelompokOrang(n)) : o;
     });
@@ -7903,7 +7937,9 @@ function hitung(){}
 
   function aku(){
     const nm = document.getElementById('pfNm');
-    const jawab = window.KolavoJawaban ? window.KolavoJawaban() : [];
+    /* jawaban yang tersimpan untuk komunitas YANG SEDANG DIBUKA — bukan isi formulir terakhir */
+    const jw = kini && window.KolavoJawabanKomunitas ? window.KolavoJawabanKomunitas(kini.kelas, kini.tanya) : [];
+    const jawab = jw.map(function(j){ return j.tag; });
     /* tahun dari jawaban dipakai supaya baris sendiri ikut tersaring di sumbu
        Angkatan — bukan untuk ditampilkan, karena tag jawabannya sudah lebih
        kaya ("Angkatan Paskibra 2011" mengalahkan "Angkatan 2011") */
@@ -7915,6 +7951,7 @@ function hitung(){}
     const kelasFoto = foto ? [...foto.classList].filter(function(c){ return c.indexOf('p-') === 0; })[0] : null;
     return {
       n: (nm && nm.textContent.trim()) || 'Kamu',
+      pg: kini && window.KolavoPanggilanDi ? window.KolavoPanggilanDi(kini.kelas) : '',
       k: nilaiProfil('kerja') || window.KolavoKerjaDefault || 'Anggota komunitas',
       /* dipetakan ke ejaan yang dipakai agregat komunitasnya — kalau tidak,
          chip domisili menampilkan "Kab. Bekasi" dan "Kabupaten Bekasi"
@@ -7926,8 +7963,10 @@ function hitung(){}
       beri: nilaiProfil('beri'),
       didik: [nilaiProfil('didik'), nilaiProfil('didikDi')].filter(Boolean).join(' · '),
       /* jawaban ke pengurus melekat ke keanggotaan, jadi di sinilah tempatnya —
-         tag yang sama dengan yang dipakai baris anggota lain */
-      j: jawab,
+         tag yang sama dengan yang dipakai baris anggota lain. Jawaban panjang
+         (alasan bergabung) tidak jadi tag — tampil berlabel di bagian Jawaban. */
+      j: jawab.filter(function(v){ return v.length <= 40; }),
+      jw: jw,
       aku: true
     };
   }
@@ -8471,6 +8510,7 @@ function hitung(){}
       (sejak ? '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>' + sejak + '</span>' : '');
 
     gambarKenal(nama, o);
+    gambarJawab(o);
 
     const bio = el('agBio');
     /* V4: memberi & mengambil — profil sendiri punya dua jawaban berlabel */
@@ -8499,6 +8539,25 @@ function hitung(){}
              '<div class="s">' + k.peran + '</div></div></div>';
     }).join('');
     return true;
+  }
+
+  /* jawaban formulir gabung, berlabel, khusus komunitas yang sedang dibuka. Orang yang
+     sama bisa menjawab beda di komunitas lain — itu sebabnya judulnya menyebut komunitasnya. */
+  function gambarJawab(o){
+    const sec = el('agJawabSec');
+    if(!sec) return;
+    const jw = o.jw || [];
+    sec.hidden = !jw.length;
+    if(!jw.length){ el('agJawab').innerHTML = ''; return; }
+    el('agJawabH').textContent = 'Jawaban di ' + (kini ? kini.nama : 'komunitas ini');
+    el('agJawabSub').textContent = o.aku
+      ? 'Jawabanmu ke pengurus komunitas ini. Di komunitas lain kamu menjawab terpisah.'
+      : 'Jawabannya ke pengurus komunitas ini saat bergabung.';
+    el('agJawab').innerHTML = jw.map(function(j){
+      const v = String(j.nilai);
+      return '<div class="kl-jawab-row' + (v.length > 40 ? ' panjang' : '') + '"><span class="kl-jawab-q">' + esc(j.judul) + '</span>' +
+             '<span class="kl-jawab-a">' + esc(v) + '</span></div>';
+    }).join('');
   }
 
   /* komunitas lain yang diikuti: dari data contoh bila ada; selain itu 1–2 komunitas

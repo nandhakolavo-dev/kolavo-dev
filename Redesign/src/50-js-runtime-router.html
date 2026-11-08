@@ -317,6 +317,29 @@
       });
   };
 
+  /* Jawaban gabung yang TERSIMPAN untuk satu komunitas (App.jawabanTersimpan[kelas]).
+     Jangan baca formulir #gabungList untuk profil: formulir itu satu untuk semua komunitas,
+     isinya ikut komunitas yang terakhir dibuka. Orang yang sama boleh menjawab beda di
+     tiap komunitas, jadi tiap komunitas membaca petanya sendiri. */
+  function tanyaKelas(kelas){
+    if(kelas === 'l-dibuat') return (App.dibuat || {}).tanya || [];
+    const l = document.querySelector('#direktori .ccard .logo-sq.' + kelas), k = l && l.closest('.ccard');
+    try { return JSON.parse((k && k.dataset.tanya) || '[]'); } catch(e) { return []; }
+  }
+  window.KolavoJawabanKomunitas = function(kelas, tanya){
+    const peta = (App.jawabanTersimpan || {})[kelas] || {};
+    return (tanya || tanyaKelas(kelas)).filter(function(t){
+      return t.id !== 'nickname' && String(peta[t.id] || '').trim();
+    }).map(function(t){
+      const v = String(peta[t.id]).trim(), judul = t.judul || 'Pertanyaan';
+      return { id: t.id, judul: judul, nilai: v, tag: /^\d{4}$/.test(v) ? judul + ' ' + v : v };
+    });
+  };
+  /* nama panggilan juga per komunitas — dijawab di formulir gabung tiap komunitas */
+  window.KolavoPanggilanDi = function(kelas){
+    return String(((App.jawabanTersimpan || {})[kelas] || {}).nickname || '').trim();
+  };
+
   /* ---------- validasi & simpan ---------- */
   const WAJIB = [
     { id: 'wa',       uji: function(e){ return e.value.replace(/\D/g,'').length >= 8; } },
@@ -368,7 +391,7 @@
       if(!kartu) return '';
       const nama = kartu.querySelector('h3').firstChild.textContent.trim(), alias = kartu.dataset.alias || '';
       const jumlah = (kartu.querySelector('.mem') || {}).textContent || '';
-      const jawab = App.komunitas && App.komunitas.kelas === kelas && window.KolavoJawaban ? window.KolavoJawaban() : [];
+      const jawab = window.KolavoJawabanKomunitas(kelas).map(function(j){ return j.tag; }).filter(function(v){ return v.length <= 40; });
       return '<div class="pf-item"><div class="pf-open" data-komunitas-anggota="' + kelas + '" role="button" tabindex="0" title="Buka halaman komunitas">' +
         '<span class="logo-sq ' + kelas + '" role="img" aria-label="Logo komunitas"></span>' +
         '<div class="t">' + (alias ? '<div class="al">' + alias + '</div>' : '') + '<div class="n">' + nama + '</div>' +

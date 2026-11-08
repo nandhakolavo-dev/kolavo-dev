@@ -1653,6 +1653,13 @@ Lengkapi Profil (A), formulir gabung (B), Buat komunitas (C), atau sistem.
 
 Copy Lengkapi diselaraskan dengan fitur kenalan: WhatsApp "baru terbuka ke anggota lain kalau
 kamu menerima ajakan kenalannya"; media sosial "terbuka untuk anggota yang sudah kenalan denganmu".
+- **Jawaban gabung per komunitas di profil anggota (8 Nov 2026).** Bagian baru `agJawabSec`
+  "Jawaban di <komunitas>" (baris berlabel `.kl-jawab-row`) di `scrAnggota`, plus nama panggilan
+  dan tag. Sumbernya `KolavoJawabanKomunitas(kelas)` / `KolavoPanggilanDi(kelas)` yang membaca
+  `App.jawabanTersimpan[kelas]` — **bukan** formulir `#gabungList`, yang satu untuk semua komunitas
+  dan dulu membuat profil sendiri ikut jawaban komunitas terakhir yang dibuka. Orang yang sama
+  menjawab (dan dipanggil) berbeda di tiap komunitas. Jawaban > 40 huruf tidak jadi tag, cuma
+  tampil berlabel. Anggota di komunitas buatan sendiri memakai `m.jawaban` dashboard.
 - **Anggota contoh komunitas baru menyamai acuan.** `ANGGOTA_CONTOH` kini membawa pekerjaan dari
   pilihan Lengkapi (Dokter, Guru, Konsultan, Teknisi, …), tahun, dan "Bisa dibagikan"; ditambah
   `CARI_CONTOH` (Yang dicari), `GABUNG_CONTOH` (jawaban alasan bergabung), dan "Anggota sejak"
