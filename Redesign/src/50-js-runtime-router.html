@@ -329,7 +329,8 @@
   window.KolavoJawabanKomunitas = function(kelas, tanya){
     const peta = (App.jawabanTersimpan || {})[kelas] || {};
     return (tanya || tanyaKelas(kelas)).filter(function(t){
-      return t.id !== 'nickname' && String(peta[t.id] || '').trim();
+      /* pertanyaan yang dimatikan pengurus ("Tampil di profil anggota" off) tidak tampil di profil */
+      return t.id !== 'nickname' && t.profil !== false && String(peta[t.id] || '').trim();
     }).map(function(t){
       const v = String(peta[t.id]).trim(), judul = t.judul || 'Pertanyaan';
       return { id: t.id, judul: judul, nilai: v, tag: /^\d{4}$/.test(v) ? judul + ' ' + v : v };

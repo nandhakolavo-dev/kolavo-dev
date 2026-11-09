@@ -1663,6 +1663,12 @@ kamu menerima ajakan kenalannya"; media sosial "terbuka untuk anggota yang sudah
   yang dihapus 18 Okt): jawaban dashboard di komunitas sendiri, selain itu tahun (`o.a`) + contoh
   `ISIAN_CONTOH` per pertanyaan — tampil di semua status kenalan. Keterangan bagian:
   "Jawaban formulir pendaftaran, khusus untuk komunitas ini." (nada formal, bukan menjelaskan ke pengguna).
+- **Sakelar "Tampil di profil anggota" per pertanyaan (9 Nov 2026).** Tiap kartu pertanyaan di Buat
+  komunitas (dan Pengaturan komunitas) punya sakelar kedua di samping "Wajib diisi" (`.qfoot-sw`),
+  default **nyala**. Disimpan sebagai `profil` di `tanya` (tidak ada = nyala, jadi data lama dan
+  kartu direktori tetap tampil). Off → jawabannya tidak tampil di "Jawaban di <komunitas>" dan tag
+  tahunnya hilang dari kepala profil (`tahunTampil()`). Pengurus tetap melihat semua jawaban di
+  dashboard (Tinjau jawaban). Nama panggilan tidak punya sakelar — selalu jadi nama profil.
 - **Anggota contoh komunitas baru menyamai acuan.** `ANGGOTA_CONTOH` kini membawa pekerjaan dari
   pilihan Lengkapi (Dokter, Guru, Konsultan, Teknisi, …), tahun, dan "Bisa dibagikan"; ditambah
   `CARI_CONTOH` (Yang dicari), `GABUNG_CONTOH` (jawaban alasan bergabung), dan "Anggota sejak"

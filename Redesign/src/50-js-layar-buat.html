@@ -200,7 +200,11 @@
               '<label class="pill-r"><input type="radio" name="tipe-' + t.id + '" data-k="tipe" value="pilihan"' + (t.tipe === 'pilihan' ? ' checked' : '') + '><span>Pilihan jawaban</span></label>' +
               '<label class="pill-r"><input type="radio" name="tipe-' + t.id + '" data-k="tipe" value="centang"' + (t.tipe === 'centang' ? ' checked' : '') + '><span>Kotak centang</span></label>' +
             '</div>' +
-            '<label class="sw"><input type="checkbox" data-k="wajib"' + (t.wajib ? ' checked' : '') + '><i></i>Wajib diisi</label>' +
+            '<div class="qfoot-sw">' +
+              '<label class="sw"><input type="checkbox" data-k="wajib"' + (t.wajib ? ' checked' : '') + '><i></i>Wajib diisi</label>' +
+              /* jawaban tampil di profil anggota ("Jawaban di <komunitas>" + tag); default nyala */
+              '<label class="sw"><input type="checkbox" data-k="profil"' + (t.profil !== false ? ' checked' : '') + '><i></i>Tampil di profil anggota</label>' +
+            '</div>' +
           '</div>' +
           (punyaOpsi(t.tipe) ? gambarOpsi(t) : '') +
           '<p class="f-galat">' + (punyaOpsi(t.tipe) ? 'Isi judul dan minimal dua pilihan jawaban, atau hapus kartunya.' : 'Judul pertanyaan perlu diisi, atau hapus kartunya.') + '</p>' +
@@ -287,6 +291,7 @@
       t.tanya = utuh ? '' : isi;
       t.tipe  = tipe ? tipe.value : t.tipe;
       t.wajib = kartu.querySelector('[data-k="wajib"]').checked;
+      t.profil = kartu.querySelector('[data-k="profil"]').checked;
       const opsi = kartu.querySelectorAll('[data-k="opsi"]');
       if(opsi.length) t.opsi = [].map.call(opsi, function(o){ return o.value; });
     });
@@ -388,7 +393,7 @@
         return { id: t.id,
                  judul: t.judul.trim() || (t.bawaan ? b.judul : 'Pertanyaan'),
                  tanya: t.tanya.trim() || (t.bawaan ? b.tanya : ''),
-                 tipe: t.tipe, wajib: t.wajib, opsi: punyaOpsi(t.tipe) ? pilihanBersih(t) : undefined };
+                 tipe: t.tipe, wajib: t.wajib, profil: t.profil !== false, opsi: punyaOpsi(t.tipe) ? pilihanBersih(t) : undefined };
       }));
     const kom = {
       nama: nama,
@@ -447,7 +452,7 @@
                 tanya: 'Apa nama panggilan kamu di komunitas ini?', tipe: 'teks', wajib: true }]
               .concat(tanya.map(function(t){
                 return { id: t.id, judul: t.judul.trim(), tanya: t.tanya.trim(),
-                         tipe: t.tipe, wajib: t.wajib, opsi: punyaOpsi(t.tipe) ? pilihanBersih(t) : undefined };
+                         tipe: t.tipe, wajib: t.wajib, profil: t.profil !== false, opsi: punyaOpsi(t.tipe) ? pilihanBersih(t) : undefined };
               }))
     };
     if(modeSunting && dibuat){
@@ -571,7 +576,7 @@
     nomorMode = dibuat.nomorMode || 'manual';
     el('bkKode').value = dibuat.kode || ''; kodeKetik = true;
     tanya = (dibuat.tanya || []).filter(function(t){ return t.id !== 'nickname'; }).map(function(t){
-      return { id: t.id, judul: t.judul || '', tanya: t.tanya || '', tipe: t.tipe || 'teks', wajib: !!t.wajib, bawaan: false, opsi: (t.opsi || []).slice() };
+      return { id: t.id, judul: t.judul || '', tanya: t.tanya || '', tipe: t.tipe || 'teks', wajib: !!t.wajib, profil: t.profil !== false, bawaan: false, opsi: (t.opsi || []).slice() };
     });
     if(!tanya.length) tanya = [{ id: 'q' + (++urut), judul: '', tanya: '', tipe: 'tahun', wajib: false, bawaan: true }];
     const h1 = scr.querySelector('.ph-h1'); if(h1) h1.textContent = 'Pengaturan komunitas';
