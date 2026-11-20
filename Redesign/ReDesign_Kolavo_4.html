@@ -13106,7 +13106,7 @@ function hitung(){}
     S.rapi = {}; S.namaRapi = {}; S.pilihan = false;
     S.rangkuman = true;
     S.rentang = 12; S.grafik = 'tumbuh';
-    S.akses = {}; S.undangan = []; S.email = ''; S.emailJabatan = 'Pengurus';
+    S.akses = {}; S.undangan = []; S.links = {}; S.linkJabatan = 'Pengurus';
     S.hak = {}; S.hakDraf = {}; S.infoDraf = null;
     S.bc = { isi: '', tautan: '', pin: false, notif: true, hapus: null };
     S.jawabSaring = 'semua'; S.kelompokKolom = 'kerja'; S.kelompokTeks = ''; D.kelompok = {};
@@ -13135,7 +13135,13 @@ function hitung(){}
   });
   reset();
 
-  function catat(teks){ S.jejak.unshift({ teks: teks, waktu: 'baru saja' }); }
+  function catat(teks){ S.jejak.unshift({ teks: teks, waktu: 'baru saja', t: Date.now() }); }
+  /* jejak aktivitas disimpan 3 bulan (90 hari) */
+  function jejakKini(){
+    const batas = Date.now() - 90 * 86400000;
+    return S.jejak.filter(function(j){ return !j.t || j.t >= batas; });
+  }
+  function linkUndangan(kode){ return 'kolavo.app/undangan/' + kode; }
   /* modul dashboard ikut mencatat ke log aktivitas Advance (mis. anggota dikeluarkan / dipulihkan) */
   D.catat = catat;
   function pemegangAkses(){
@@ -13664,12 +13670,12 @@ function hitung(){}
       ganti = '<div class="sek-form">' +
         '<label class="sek-lbl" for="sekAkunBaru">Email pemilik yang baru</label>' +
         '<input class="inp" id="sekAkunBaru" type="email" placeholder="nama@gmail.com" value="' + lolos(a.baru) + '">' +
-        '<p class="sek-kecil">Harus akun Google. Email lama tetap bisa masuk sampai email baru dikonfirmasi.</p>' +
+        '<p class="sek-kecil">Harus akun Google seorang anggota komunitas ini. Email lama tetap pemilik sampai kode dikonfirmasi.</p>' +
         '<div class="sek-baris"><button type="button" class="btn sm" data-sek-akun="kirim">Kirim kode konfirmasi</button>' +
         '<button type="button" class="btn outline sm" data-sek-akun="batal">Batal</button></div></div>';
     } else if(a.langkah === 2){
       ganti = '<div class="sek-form">' +
-        '<p class="sek-blok-sub">Kode 6 angka sudah dikirim ke <b>' + lolos(a.baru) + '</b>. Buka emailnya, lalu tulis kodenya di sini.</p>' +
+        '<p class="sek-blok-sub">Kode 6 angka sudah dikirim ke <b>' + lolos(a.baru) + '</b>. Minta kodenya dari pemilik email itu, lalu tulis di sini. Berlaku 15 menit.</p>' +
         '<label class="sek-lbl" for="sekAkunKode">Kode konfirmasi</label>' +
         '<input class="inp sek-kode" id="sekAkunKode" inputmode="numeric" maxlength="6" placeholder="000000" value="' + lolos(a.kode) + '">' +
         '<p class="sek-kecil">Prototipe: 6 angka apa pun diterima.</p>' +
@@ -14200,13 +14206,6 @@ function hitung(){}
         '<span class="kl-jabatan">' + lolos(p.jabatan) + '</span>' + kanan + '</div>' +
         '<div class="kl-row-sub">Boleh: ' + ringkasHak(p.aku ? 'Community Creator' : p.jabatan) + '</div></div>' +
         (aksi ? '<div class="kl-row-aksi">' + aksi + '</div>' : '') + '</div>';
-    }).join('') +
-    S.undangan.map(function(u, i){
-      return '<div class="kl-row">' + av(u.email) + '<div class="t"><div class="kl-row-nm">' + lolos(u.email) +
-        '<span class="kl-jabatan">' + lolos(u.jabatan) + '</span><span class="sek-status undang">Undangan terkirim</span></div>' +
-        '<div class="kl-row-sub">Jadi pengurus setelah dia masuk dengan akun Google ini</div></div>' +
-        '<div class="kl-row-aksi"><button type="button" class="btn outline sm" data-sek-demo="' + i + '">Terima undangan (demo)</button>' +
-        '<button type="button" class="btn sm tolak" data-sek-batal="' + i + '">Batalkan</button></div></div>';
     }).join('');
 
     const ubah = hakBerubah();
@@ -14237,25 +14236,28 @@ function hitung(){}
           (ubah ? '<span class="sek-kecil">Ada perubahan yang belum disimpan.</span>' : '') + '</div>' +
         '<p class="sek-kecil jarak">Setiap pengurus selalu bisa melihat Struktur Kepengurusan dan menyunting perkenalannya sendiri. Menyetujui pendaftaran tetap mengikuti <b>peninjau pendaftaran</b> di menu Struktur Kepengurusan. Langganan hanya oleh pemilik langganan.</p>' +
       '</div>' +
-      '<div class="sek-blok"><div class="sek-blok-h">Undang pengurus yang belum ada di sini</div>' +
-        '<div class="sek-blok-sub">Kalau dia belum jadi anggota, dia diminta mendaftar dulu — pendaftarannya langsung diterima.</div>' +
-        '<div class="sek-undang"><input class="inp" id="sekEmail" type="email" placeholder="alamat Gmail pengurus" value="' + lolos(S.email) + '" aria-label="Email pengurus">' +
-          '<select class="sel" id="sekEmailJabatan" aria-label="Jabatan">' + D.jabatan.map(function(j){
-            return '<option' + (j === S.emailJabatan ? ' selected' : '') + '>' + lolos(j) + '</option>';
+      /* revisi 20 Nov 2026: undangan pengurus hanya lewat link per jabatan (disalin ke grup pengurus);
+         email undangan ditiadakan dulu. Satu link aktif per jabatan, berlaku 7 hari. */
+      '<div class="sek-blok"><div class="sek-blok-h">Undang pengurus lewat link</div>' +
+        '<div class="sek-blok-sub">Buat link untuk satu jabatan, lalu bagikan ke grup pengurus. Anggota yang membukanya dan menerima undangan langsung memegang jabatan itu. Yang belum jadi anggota diminta mendaftar dulu.</div>' +
+        '<div class="sek-undang"><select class="sel" id="sekLinkJabatan" aria-label="Jabatan">' + D.jabatan.map(function(j){
+            return '<option' + (j === S.linkJabatan ? ' selected' : '') + '>' + lolos(j) + '</option>';
           }).join('') + '</select>' +
-          '<button type="button" class="btn sm" data-sek-undang>Kirim undangan</button></div>' +
-        '<div class="sek-link"><code>' + lolos(link) + '</code><button type="button" class="btn outline xs" data-sek-salin="' + lolos(link) + '">Salin link</button></div>' +
-        '<p class="sek-kecil jarak">Atau bagikan link ke grup pengurus. Berlaku 7 hari; yang membukanya masuk sebagai Pengurus sampai jabatannya kamu ubah.</p>' +
-        '<details class="sek-rinci"><summary>Lihat email undangan yang diterima pengurus</summary>' +
-          '<div class="sek-surat sek-jarak"><div class="sek-surat-h"><span>Subjek</span><b>' + lolos(D.aku) + ' mengundangmu jadi pengurus ' + lolos(D.kom.nama) + '</b></div>' +
-          '<div class="sek-surat-isi">Halo,<br><br>' + lolos(D.aku) + ' mengundangmu ikut mengurus <b>' + lolos(D.kom.nama) + '</b> di Kolavo sebagai <b>' + lolos(S.emailJabatan || 'Pengurus') + '</b>.<br><br>' +
-            'Masuk dengan akun Google di alamat email ini, tanpa password baru. Kalau kamu belum jadi anggota, kamu diminta melengkapi profil dulu dan pendaftaranmu langsung diterima.<br><br>' +
-            '<span class="sek-surat-tombol">Terima undangan</span><br><br>' +
-            'Atau buka: ' + lolos(link) + '<br>Undangan berlaku 7 hari. Kalau kamu tidak merasa mengenal pengirimnya, abaikan saja email ini.</div></div>' +
-        '</details>' +
+          '<button type="button" class="btn sm" data-sek-link-buat>' + (S.links[S.linkJabatan] ? 'Buat link baru' : 'Buat link') + '</button></div>' +
+        (D.jabatan.filter(function(j){ return S.links[j]; }).length
+          ? D.jabatan.filter(function(j){ return S.links[j]; }).map(function(j){
+              const url = linkUndangan(S.links[j].kode);
+              return '<div class="sek-link"><span class="sek-kecil"><b>' + lolos(j) + '</b> · berlaku sampai ' + tglIndo(S.links[j].sampai) + '</span>' +
+                '<code>' + lolos(url) + '</code>' +
+                '<button type="button" class="btn outline xs" data-sek-salin="' + lolos(url) + '">Salin link</button>' +
+                '<button type="button" class="btn outline xs" data-sek-link-batal="' + lolos(j) + '">Batalkan</button></div>';
+            }).join('')
+          : '<p class="sek-kecil jarak">Belum ada link undangan yang aktif.</p>') +
       '</div>' +
+      /* revisi 20 Nov 2026: jejak aktivitas hanya 3 bulan terakhir; yang lebih lama dihapus otomatis */
       '<div class="sek-blok"><div class="sek-blok-h">Jejak aktivitas</div>' +
-        (S.jejak.length ? '<ul class="sek-jejak">' + S.jejak.slice(0, 8).map(function(j){
+        '<div class="sek-blok-sub">Apa saja yang dilakukan pengurus di dashboard dalam 3 bulan terakhir. Catatan yang lebih lama dihapus otomatis.</div>' +
+        (jejakKini().length ? '<ul class="sek-jejak">' + jejakKini().slice(0, 20).map(function(j){
           return '<li>' + lolos(j.teks) + '<span>' + lolos(j.waktu) + '</span></li>';
         }).join('') + '</ul>' : '<div class="sek-blok-sub">Belum ada aktivitas.</div>') +
       '</div>';
@@ -14724,14 +14726,21 @@ function hitung(){}
       toast('Akses dashboard ' + nama.split(' ')[0] + ' dicabut. Jabatannya di halaman komunitas tetap.');
       return;
     }
-    if(e.target.closest('[data-sek-undang]')){
-      const email = S.email.trim();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Tulis alamat email yang lengkap dulu.'); return; }
-      S.undangan.push({ email: email, jabatan: S.emailJabatan });
-      catat('Kamu mengundang ' + email + ' sebagai ' + S.emailJabatan);
-      S.email = '';
+    if(e.target.closest('[data-sek-link-buat]')){
+      const j = S.linkJabatan, sampai = new Date(Date.now() + 7 * 86400000);
+      S.links[j] = { kode: acak(), sampai: sampai.toISOString().slice(0, 10) };
+      catat('Kamu membuat link undangan pengurus untuk jabatan ' + j);
+      try{ navigator.clipboard.writeText('https://' + linkUndangan(S.links[j].kode)); }catch(err){}
       ulang();
-      toast('Undangan terkirim ke ' + email + '.');
+      toast('Link undangan ' + j + ' dibuat dan disalin.');
+      return;
+    }
+    const linkBatal = e.target.closest('[data-sek-link-batal]');
+    if(linkBatal){
+      delete S.links[linkBatal.dataset.sekLinkBatal];
+      catat('Kamu membatalkan link undangan pengurus ' + linkBatal.dataset.sekLinkBatal);
+      ulang();
+      toast('Link undangan dibatalkan.');
       return;
     }
     const demo = e.target.closest('[data-sek-demo]');
@@ -14988,7 +14997,7 @@ function hitung(){}
     }
     if(t.matches('[data-sek-rangkuman]')){ S.rangkuman = t.checked; gambarDasbor(); return; }
     if(t.matches('[data-sek-bc-sw]')){ S.bc[t.dataset.sekBcSw] = t.checked; gambarBroadcast(); return; }
-    if(t.id === 'sekEmailJabatan'){ S.emailJabatan = t.value; return; }
+    if(t.id === 'sekLinkJabatan'){ S.linkJabatan = t.value; gambarAkses(); return; }
     if(t.matches('[data-sek-ob-utama]')){
       ob().aktif = t.checked;
       catat('Kamu ' + (t.checked ? 'menyalakan' : 'mematikan') + ' onboarding anggota baru');

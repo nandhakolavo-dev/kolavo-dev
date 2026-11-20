@@ -1960,3 +1960,20 @@ diterapkan ke prototipe kecuali disebut.
 = harga normal tanpa label kecil, jadi bawaan kalkulator beranda. Diskon kembali: 3 bulan 0% ·
 6–12 bulan 5% · 24 bulan 10%. Keterangan hero tanpa diskon kini "… · total 3 bulan Rp …" (bukan
 "ditagih bulanan"). Catatan "3 bulan Hemat 5%" di atas sudah tidak berlaku.
+
+## Setting Advance diselaraskan dengan production (20 Nov 2026)
+
+Mengikuti keputusan saat fitur Advance dibangun di repo production (PR satriawinarah/kolavo #16–#24):
+
+- **Undangan pengurus hanya lewat link** (Setting › Akses pengurus). Form email undangan dan pratinjau
+  emailnya dihapus; baris "Undangan terkirim / Terima undangan (demo)" di daftar pengurus juga hilang.
+  Pengurus memilih jabatan → **Buat link** (langsung tersalin) → daftar link aktif dengan **Salin link** /
+  **Batalkan**. Satu link aktif per jabatan, berlaku 7 hari (`S.links[jabatan] = { kode, sampai }`,
+  alamat `kolavo.app/undangan/<kode>`). Yang belum anggota diminta mendaftar dulu; pendaftarannya **tidak**
+  langsung diterima. Email undangan bisa kembali nanti.
+- **Jejak aktivitas hanya 3 bulan terakhir**: `catat()` menyimpan `t` (waktu), `jejakKini()` menyaring 90
+  hari, tampil sampai 20 baris, dengan keterangan bahwa catatan lebih lama dihapus otomatis.
+- **Ganti email pemilik** (Setting › Akun): email baru harus akun Google **seorang anggota komunitas**;
+  kodenya dikirim ke email itu (berlaku 15 menit), pemilik lama memintanya dari pemilik email tersebut.
+- Label kelompok (Kelompokkan) sebagai filter daftar anggota dan "Sama kelompok" di onboarding sudah ada di
+  prototipe dan kini juga di production; tidak berubah.
