@@ -1977,3 +1977,22 @@ Mengikuti keputusan saat fitur Advance dibangun di repo production (PR satriawin
   kodenya dikirim ke email itu (berlaku 15 menit), pemilik lama memintanya dari pemilik email tersebut.
 - Label kelompok (Kelompokkan) sebagai filter daftar anggota dan "Sama kelompok" di onboarding sudah ada di
   prototipe dan kini juga di production; tidak berubah.
+
+---
+
+## Acuan revisi: Demo bersama Mata Garuda Pusat (Des 2026)
+
+Sumber: `Feedback dari Demo Bersama Mata Garuda (Pusat)/` di root repo (catatan + 2 tangkapan
+layar). Belum ada yang dikerjakan; daftar ini titik awal revisi berikutnya.
+
+- **Daftar anggota:** filter kesamaan keanggotaan dari jawaban pertanyaan pendaftaran, dan filter
+  kesamaan kelompok Kontribusi & Dicari.
+- **Verifikasi pendaftar:** unduh data pendaftar (untuk dicek ke LPDP); peninjau melihat komunitas
+  lain yang dimiliki pendaftar (mis. MG Jawa Barat melihat pendaftar sudah anggota MG pusat).
+- **Pertanyaan pendaftaran > 5:** didiskusikan dulu dengan pengurus MG, cari work around.
+- **Kolaborasi → sertifikat:** perlu dieksplorasi.
+- **Bug:** domisili komunitas tidak muncul di kartu daftar komunitas bila hanya negara yang diisi;
+  jawaban pembuat komunitas tidak tampil di Kontribusi & Dicari (Esensial dan Advance).
+- **Langganan:** jalan untuk > 1.000 anggota (Big Organization) kurang jelas; saat kapasitas
+  maksimal dipilih, durasi 12 bulan dan 2 tahun ter-disable.
+- **Pergantian pengurus** hilang di redesign — perlu dikembalikan.

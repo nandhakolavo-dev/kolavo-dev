@@ -16,6 +16,7 @@ ikatan alumni, himpunan).
 | `Redesign/` | prototipe desain UI yang berjalan. Lihat bagian tersendiri di bawah. |
 | `Q2/` | dokumen EPIC per fitur — requirement, sketsa, review — dari siklus kerja kuartal berjalan. Struktur & isi dibiarkan apa adanya. |
 | `RIIM/` | proposal & materi riset untuk kompetisi RIIM 2026. |
+| `Feedback dari Demo Bersama Mata Garuda (Pusat)/` | catatan demo dengan Mata Garuda pusat (Des 2026): konteks MG + feedback app dari MG dan dari Nana, beserta tangkapan layar. **Acuan revisi berikutnya** — lihat bagian terkait di `Redesign/REFERENCE.md`. |
 | *(repo lain)* `satriawinarah/kolavo` | aplikasi production kolavo.app — lihat `brain/teknis/Repo Production.md`. |
 
 ## brain/
