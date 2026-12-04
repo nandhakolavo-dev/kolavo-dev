@@ -1991,8 +1991,15 @@ layar). Belum ada yang dikerjakan; daftar ini titik awal revisi berikutnya.
   lain yang dimiliki pendaftar (mis. MG Jawa Barat melihat pendaftar sudah anggota MG pusat).
 - **Pertanyaan pendaftaran > 5:** didiskusikan dulu dengan pengurus MG, cari work around.
 - **Kolaborasi → sertifikat:** perlu dieksplorasi.
-- **Bug:** domisili komunitas tidak muncul di kartu daftar komunitas bila hanya negara yang diisi;
-  jawaban pembuat komunitas tidak tampil di Kontribusi & Dicari (Esensial dan Advance).
+- **Bug (dicek 4 Des 2026):**
+  - Domisili kartu komunitas kosong bila hanya negara diisi — **hanya di production**. Prototipe sudah
+    benar (lokasi tampil = kota → provinsi → negara). Penyebab di repo production:
+    `server/src/lib/community-queries.ts` `CARD_COLUMNS` merangkai `CONCAT_WS(', ', ci.city_name,
+    p.province_name)` tanpa negara.
+  - Jawaban pembuat/pengurus sendiri tidak tampil di Kontribusi & Dicari — **di prototipe dan production**.
+    Prototipe **sudah diperbaiki**: `orangKontri()` di `50-js-dashboard-pengurus` memasukkan diri sendiri
+    (dari profil Kolavo, ditandai "Kamu", tombol "Profilku"). Production masih menyaring `!person.isSelf`
+    di `ContributionsPanel.tsx`.
 - **Langganan:** jalan untuk > 1.000 anggota (Big Organization) kurang jelas; saat kapasitas
   maksimal dipilih, durasi 12 bulan dan 2 tahun ter-disable.
 - **Pergantian pengurus** hilang di redesign — perlu dikembalikan.

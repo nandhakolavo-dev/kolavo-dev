@@ -12351,10 +12351,14 @@ function hitung(){}
       (jml['Lainnya'] ? '<p class="kt-belum">' + jml['Lainnya'] + ' jawaban belum masuk topik mana pun — tambahkan kata kuncinya supaya ikut terkelompok.</p>' : '') +
     '</div>';
   }
+  /* jawaban pengurus yang sedang membuka dashboard ikut tampil (feedback demo Mata Garuda, Des 2026):
+     diambil langsung dari profil Kolavo-nya, ditandai "Kamu" */
   function orangKontri(){
-    const anggota = D.pengurus.map(function(p){ return p.nama; }).concat(D.anggotaBiasa)
+    const aku = D.mem[D.aku] || { nama: D.aku };
+    const diri = { nama: D.aku, panggil: 'Kamu', kerja: aku.kerja, kota: aku.kota, beri: nilaiProfil('beri') || '', cari: nilaiProfil('bio') || '', status: 'anggota', aku: true };
+    const anggota = [diri].concat(D.pengurus.map(function(p){ return p.nama; }).concat(D.anggotaBiasa)
       .filter(function(n){ return n !== D.aku && D.mem[n]; })
-      .map(function(n){ const m = D.mem[n]; return { nama: n, panggil: m.panggil, kerja: m.kerja, kota: m.kota, beri: m.beri || '', cari: m.cari || '', status: 'anggota' }; });
+      .map(function(n){ const m = D.mem[n]; return { nama: n, panggil: m.panggil, kerja: m.kerja, kota: m.kota, beri: m.beri || '', cari: m.cari || '', status: 'anggota' }; }));
     const daftar = D.minta.map(function(r){ return { nama: r.nama, panggil: r.panggil, kerja: r.kerja, kota: r.kota, beri: r.beri || '', cari: r.cari || '', status: 'pendaftar' }; });
     return anggota.concat(daftar);
   }
@@ -12374,12 +12378,13 @@ function hitung(){}
       const nm = o.panggil && o.panggil !== 'Kamu' ? o.panggil : o.nama.split(' ')[0];
       return '<div class="kt-i">' +
         '<div class="av ' + 'abc'[o.nama.length % 3] + '" aria-hidden="true">' + inisial(o.nama) + '</div>' +
-        '<div class="t"><div class="kt-nm">' + lolos(nm) + (o.status === 'pendaftar' ? '<span class="kt-pend">Pendaftar</span>' : '') + '</div>' +
+        '<div class="t"><div class="kt-nm">' + lolos(nm) + (o.aku ? '<span class="kt-pend">Kamu</span>' : '') + (o.status === 'pendaftar' ? '<span class="kt-pend">Pendaftar</span>' : '') + '</div>' +
           '<div class="kl-row-sub">' + lolos([o.nama !== nm ? o.nama : '', o.kerja, o.kota].filter(Boolean).join(' · ')) + '</div>' +
           '<p class="kt-q">“' + (K.urut === 'mirip' ? tandaiKata(o[K.lihat], topikRinci(o[K.lihat]).cocok) : lolos(o[K.lihat])) + '”</p>' +
           (o[lawan] ? '<p class="kt-lawan"><b>' + (lawan === 'beri' ? 'Bisa berbagi' : 'Sedang mencari') + ':</b> ' + lolos(o[lawan]) + '</p>' : '') +
         '</div>' +
-        (o.status === 'anggota'
+        (o.aku ? '<button type="button" class="btn outline sm" data-kt-diri>Profilku</button>'
+          : o.status === 'anggota'
           ? '<button type="button" class="btn outline sm" data-kt-profil="' + lolos(o.nama) + '">Lihat profil</button>'
           : '<button type="button" class="btn outline sm" data-kt-tinjau>Tinjau</button>') +
       '</div>';
@@ -12913,6 +12918,8 @@ function hitung(){}
     if(kl){ D.kontri.lihat = kl.dataset.ktLihat; gambarKontri(); return; }
     const kp = e.target.closest('[data-kt-profil]');
     if(kp){ if(window.KolavoBukaAnggota) window.KolavoBukaAnggota(kp.dataset.ktProfil); return; }
+    /* jawaban sendiri diubah di profil Kolavo, berlaku di semua komunitas */
+    if(e.target.closest('[data-kt-diri]')){ if(window.KolavoKe) window.KolavoKe('scrProfil'); return; }
     if(e.target.closest('[data-kt-tinjau]')){ pilihTab('minta'); window.scrollTo(0, 0); return; }
     const ah = e.target.closest('[data-ahal]');
     if(ah){
