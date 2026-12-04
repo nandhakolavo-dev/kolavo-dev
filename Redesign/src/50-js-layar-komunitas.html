@@ -400,9 +400,65 @@
     const dasar = (kini && kini.agg && kini.agg.anggota) || [];
     /* di halaman pemilik, dasar sudah memuat dirinya (dari dashboard) —
        jangan ditambah baris "aku" lagi supaya tidak dobel */
-    if(founder) return dasar;
-    return akuAnggota() ? [aku()].concat(dasar) : dasar;
+    if(founder) return dasar.map(lengkapiSaring);
+    return (akuAnggota() ? [aku()].concat(dasar) : dasar).map(lengkapiSaring);
   }
+
+  /* ---------- kesamaan antaranggota (feedback demo Mata Garuda, Des 2026) ----------
+     Tiap baris diberi nilai saring tambahan: jawaban pertanyaan pendaftaran (yang tampil
+     di profil, kecuali tahun — sudah jadi sumbu sendiri — dan jawaban panjang) serta
+     topik Kontribusi & Yang dicari. Topiknya sama dengan dashboard › Kontribusi & dicari. */
+  const CARI_CONTOH = ['Info lowongan kerja dan teman diskusi karier', 'Relawan untuk kegiatan sosial', 'Mentor untuk mulai usaha',
+    'Narasumber untuk kelas atau diskusi', 'Teman olahraga akhir pekan', 'Teman riset dan info beasiswa'];
+  function kontriOrang(o){
+    /* diri sendiri: dari isian Lengkapi Profil (berlaku juga di halaman pemilik) */
+    if(o.aku) return { beri: o.beri || nilaiProfil('beri') || '', cari: o.bio || o.cari || nilaiProfil('bio') || '' };
+    const bio = o.bio || (ORANG[o.n] || {}).bio || '';
+    return { beri: o.beri || bio, cari: o.cari || (founder ? '' : CARI_CONTOH[acak(o.n + 'cari', CARI_CONTOH.length)]) };
+  }
+  function topikDari(t){
+    const D = window.KolavoDashboard;
+    const n = t && D && D.topikDari ? D.topikDari(t) : '';
+    return n === 'Lainnya' ? '' : n;
+  }
+  function tanyaSaring(){
+    return ((kini && kini.tanya) || []).filter(function(t){
+      return t.id !== 'nickname' && t.tipe !== 'tahun' && t.profil !== false && !/alasan|kenapa/i.test((t.judul || '') + ' ' + (t.tanya || ''));
+    });
+  }
+  function lengkapiSaring(o){
+    const x = Object.assign({}, o);
+    const tanya = (kini && kini.tanya) || [];
+    const rows = o.aku ? null : jawabPendaftaran(o.n, o);
+    tanyaSaring().forEach(function(t){
+      let v = '';
+      if(o.aku){ const j = (o.jw || []).filter(function(r){ return r.id === t.id; })[0]; v = j ? j.nilai : ''; }
+      else { const i = tanya.indexOf(t); v = i >= 0 && rows[i] ? rows[i][1] : ''; }
+      v = String(v || '').trim();
+      if(!v || v === '—' || v.length > 40) return;
+      x['q:' + t.id] = t.tipe === 'centang' ? v.split(', ') : v;
+    });
+    const kt = kontriOrang(o);
+    x.kb = topikDari(kt.beri); x.kc = topikDari(kt.cari);
+    return x;
+  }
+  /* apa saja yang sama antara aku dan orang ini — dipakai chip "Sama denganku" */
+  function samaDengan(o, me){
+    if(!me || o.aku) return [];
+    const hasil = [];
+    if(o.kb && me.kc && o.kb === me.kc) hasil.push('Bisa bantu yang kamu cari: ' + o.kb);
+    if(o.k && o.k !== '—' && o.k === me.k) hasil.push(o.k);
+    if(o.d && o.d !== '—' && samakan(o.d) === samakan(me.d)) hasil.push(o.d);
+    if(o.a && me.a && +o.a === +me.a) hasil.push(labelTahun() + ' ' + o.a);
+    tanyaSaring().forEach(function(t){
+      const a = [].concat(o['q:' + t.id] || []), b = [].concat(me['q:' + t.id] || []);
+      a.filter(function(v){ return b.indexOf(v) >= 0; }).forEach(function(v){ hasil.push(v); });
+    });
+    if(o.kb && o.kb === me.kb) hasil.push('Kontribusi: ' + o.kb);
+    if(o.kc && o.kc === me.kc) hasil.push('Sama-sama mencari: ' + o.kc);
+    return hasil;
+  }
+  let hanyaSama = false;
 
   /* komposisi ikut bertambah satu di keranjang yang cocok; kalau nama kotanya
      tidak persis sama dengan yang di agregat, jatuh ke 'Lainnya' */
@@ -455,7 +511,10 @@
   };
   function sumbuDaftar(){
     const D = window.KolavoDashboard;
-    return SUMBU.map(function(s){ return s.id === 'a' ? { id: 'a', nama: labelTahun() } : s; }).concat(founder && D && D.kelompokSumbu ? D.kelompokSumbu() : []);
+    return SUMBU.map(function(s){ return s.id === 'a' ? { id: 'a', nama: labelTahun() } : s; })
+      .concat(tanyaSaring().map(function(t){ return { id: 'q:' + t.id, nama: t.judul || 'Pertanyaan' }; }))
+      .concat([{ id: 'kb', nama: 'Kontribusi' }, { id: 'kc', nama: 'Yang dicari' }])
+      .concat(founder && D && D.kelompokSumbu ? D.kelompokSumbu() : []);
   }
 
   /* Anggota di kolavo.app tetap bisa membetulkan jawabannya lewat
@@ -492,7 +551,8 @@
   function lolosFilter(o){
     return Object.keys(filterKini).every(function(k){
       const pil = filterKini[k];
-      return !pil.length || pil.indexOf(String(o[k] == null ? '' : o[k])) >= 0;
+      /* jawaban kotak centang berupa daftar: cocok bila salah satunya dipilih */
+      return !pil.length || [].concat(o[k] == null ? '' : o[k]).some(function(v){ return pil.indexOf(String(v)) >= 0; });
     });
   }
   /* navigasi halaman: ‹ 1 2 3 › + keterangan rentang */
@@ -570,6 +630,9 @@
     w.hidden = !lain.length;
     if(!lain.length) return;
     if(!belum) hanyaBelum = false;
+    const me = daftarOrang().filter(function(o){ return o.aku; })[0];
+    const sama = me ? lain.filter(function(o){ return samaDengan(o, me).length; }).length : 0;
+    if(!sama) hanyaSama = false;
     /* cincin: keliling r=26 ≈ 163.4; bagian hijau = porsi yang sudah kenal */
     const kel = 163.4;
     w.innerHTML =
@@ -579,14 +642,20 @@
         '<span class="kn-ring-in">' + IKON_TERIMA + '<b>' + kenal + '/' + lain.length + '</b></span></div>' +
       '<div class="kn-prog-t"><b>Sudah kenal ' + kenal + ' dari ' + lain.length + ' anggota</b>' +
         '<span>' + (belum ? 'Ajak kenalan supaya bisa diskusi dan kolab bareng soal komunitas.' : 'Semua anggota di sini sudah kamu ajak kenalan.') + '</span></div>' +
-      (belum ? '<button type="button" class="chip' + (hanyaBelum ? ' on' : '') + '" id="bukaBelum" aria-pressed="' + hanyaBelum + '">' + svgKenal('belum') + 'Belum kenalan · ' + belum + '</button>' : '');
+      '<div class="kn-chips">' +
+      (belum ? '<button type="button" class="chip' + (hanyaBelum ? ' on' : '') + '" id="bukaBelum" aria-pressed="' + hanyaBelum + '">' + svgKenal('belum') + 'Belum kenalan · ' + belum + '</button>' : '') +
+      (sama ? '<button type="button" class="chip' + (hanyaSama ? ' on' : '') + '" id="bukaSama" aria-pressed="' + hanyaSama + '" title="Anggota yang punya kesamaan denganmu: jawaban pendaftaran, pekerjaan, domisili, atau topik kontribusi">' + IKON_SAMA + 'Sama denganku · ' + sama + '</button>' : '') +
+      '</div>';
   }
+  const IKON_SAMA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>';
 
   function saring(){
     const n = jumlahFilter();
-    const orang = daftarOrang().filter(lolosFilter).filter(function(o){
+    const semua = daftarOrang();
+    const me = semua.filter(function(o){ return o.aku; })[0];
+    const orang = semua.filter(lolosFilter).filter(function(o){
       return !hanyaBelum || (!o.aku && !statusKenal(o.n));
-    });
+    }).filter(function(o){ return !hanyaSama || samaDengan(o, me).length; });
     const wadah = el('bukaList');
     if(!orang.length){
       el('bukaPager').innerHTML = ''; wadah.style.minHeight = '';
@@ -612,7 +681,9 @@
         '<span class="tag">' + o.d + '</span>' +
         (o.a && !(o.j || []).length ? '<span class="tag">' + esc(labelTahun()) + ' ' + o.a + '</span>' : '') +
         (o.j || []).map(function(v){ return '<span class="tag">' + v + '</span>'; }).join('') +
-        '</div></div>' + ikonKenal(o) + '</div>';
+        '</div>' +
+        (hanyaSama ? '<div class="m-sama">' + IKON_SAMA + '<span><b>Sama:</b> ' + samaDengan(o, me).map(esc).join(' · ') + '</span></div>' : '') +
+        '</div>' + ikonKenal(o) + '</div>';
     }).join('');
     /* paginasi di bawah daftar, ujung kanan. Tinggi daftar dikunci setinggi halaman penuh
        supaya tombolnya tidak naik-turun saat halaman terakhir lebih pendek. */
@@ -636,9 +707,10 @@
     const dd = sumbu.map(function(x){
       const nilai = [];
       orang.forEach(function(o){
-        const v = o[x.id];
-        if(v == null || v === '') return;
-        if(nilai.indexOf(String(v)) < 0) nilai.push(String(v));
+        [].concat(o[x.id] == null ? [] : o[x.id]).forEach(function(v){
+          if(v === '' || nilai.indexOf(String(v)) >= 0) return;
+          nilai.push(String(v));
+        });
       });
       if(x.id === 'a') nilai.sort(function(a, b){ return b - a; });
       if(!nilai.length) return '';
@@ -648,7 +720,7 @@
           x.nama + (pil.length ? '<span class="buka-ddn">' + pil.length + '</span>' : '') + IKON_BAWAH + '</button>' +
         '<div class="buka-ddm"' + (buka ? '' : ' hidden') + ' role="group" aria-label="Filter ' + x.nama + '">' +
           nilai.map(function(v){
-            const c = orang.filter(function(o){ return String(o[x.id]) === v; }).length;
+            const c = orang.filter(function(o){ return [].concat(o[x.id] == null ? [] : o[x.id]).map(String).indexOf(v) >= 0; }).length;
             return '<label class="buka-ddo"><input type="checkbox" data-f="' + x.id + '" value="' + v + '"' + (pil.indexOf(v) >= 0 ? ' checked' : '') + '>' +
               '<span class="t">' + v + '</span><span class="buka-fc">' + c + '</span></label>';
           }).join('') +
@@ -952,7 +1024,7 @@
     /* V4: memberi & mengambil — profil sendiri punya dua jawaban berlabel */
     /* dua jawaban Lengkapi Profil, selalu berlabel. Data contoh anggota lain cuma punya
        satu kalimat (o.bio) yang isinya "apa yang bisa dibagikan" — tampil sebagai Kontribusi. */
-    const beri = o.aku ? o.beri : (o.beri || o.bio), cari = o.aku ? o.bio : o.cari;
+    const kt = kontriOrang(o), beri = kt.beri, cari = kt.cari;
     bio.innerHTML = (beri ? '<b>Kontribusi:</b> ' + esc(beri) : '') + (beri && cari ? '<br>' : '') + (cari ? '<b>Yang dicari:</b> ' + esc(cari) : '');
     bio.hidden = !(beri || cari);
 
@@ -1659,6 +1731,13 @@
     const baris = e.target.closest('#bukaList .m');
     if(baris && baris.dataset.nm){
       window.KolavoBukaAnggota(baris.dataset.nm);
+      return;
+    }
+    if(e.target.closest('#bukaSama')){
+      hanyaSama = !hanyaSama;
+      halKini = 0;
+      gambarProgres();
+      saring();
       return;
     }
     if(e.target.closest('#bukaBelum')){

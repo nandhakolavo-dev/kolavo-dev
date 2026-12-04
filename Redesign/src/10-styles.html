@@ -3111,4 +3111,30 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
   .kl-saring .sel,.kl-saring .inp{max-width:none}
 }
 
+/* ===== feedback demo Mata Garuda (Des 2026) ===== */
+/* tombol bergaya tautan di dalam kalimat */
+.kl-tautan{font:inherit;font-weight:600;color:var(--blue-ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.kl-tautan:hover{color:var(--blue)}
+/* unduh data pendaftar/anggota di bilah saring */
+.kl-saring .kl-unduh{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.kl-saring .kl-unduh svg{width:15px;height:15px;flex:none}
+/* komunitas lain milik pendaftar, di kartu peninjau */
+.kl-komlain{display:flex;flex-wrap:wrap;gap:6px}
+.kl-komlain-i{display:inline-flex;align-items:baseline;gap:6px;font-size:12px;color:var(--ink-3);padding:3px 10px;border-radius:100px;border:1px solid var(--line);background:var(--bg-alt)}
+.kl-komlain-i b{font-size:12.5px;font-weight:600;color:var(--ink)}
+.kl-komlain-kosong{font-size:12.5px;color:var(--ink-3)}
+/* daftar anggota: chip progres + baris kesamaan */
+.kn-chips{display:flex;flex-wrap:wrap;gap:8px}
+.m-sama{display:flex;gap:6px;align-items:flex-start;margin-top:8px;font-size:12px;color:var(--ink-2);line-height:1.45}
+.m-sama svg{width:14px;height:14px;flex:none;margin-top:1px;color:var(--blue-ink)}
+.m-sama b{font-weight:600;color:var(--ink)}
+/* pop up langganan: Big Organization & batas QRIS */
+.sb-big{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg-alt);font-size:12.5px;color:var(--ink-2);line-height:1.5}
+.sb-big svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--blue-ink)}
+.sb-big.penuh{border-color:var(--blue);background:var(--blue-wash)}
+.sb-big b{color:var(--ink)}
+.sb-qris-catat{margin-top:8px;font-size:12px;color:var(--orange-ink);line-height:1.5}
+.sb-metode.mati{opacity:.55;cursor:not-allowed}
+.sb-metode.mati small{color:var(--orange-ink)}
+
 </style>

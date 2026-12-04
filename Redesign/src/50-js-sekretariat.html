@@ -24,7 +24,7 @@
        notif   Notifikasi     jenis aktivitas + maks. 3 email pengurus penerima
        tagihan Tagihan        paket, alamat penagihan, metode pembayaran
        akses   Akses pengurus hak per JABATAN (bisa dicentang) + undang pengurus
-     serah   Serah terima     pergantian kepengurusan (BP) — sub-menu Kepengurusan
+     serah   Pergantian pengurus  serah terima antarperiode + sejarah kepengurusan (tab di bawah Struktur Kepengurusan)
 
    Langganannya melekat ke KOMUNITAS, bukan ke akun: semua pengurus yang
    diundang ikut memakainya, dan langganan tidak pergi bersama pengurus lama.
@@ -68,12 +68,11 @@
     notif: { judul: 'Notifikasi' },
     tagihan: { judul: 'Langganan' },
     akses: { judul: 'Akses pengurus',  ringkas: 'undang pengurus lain dengan akunnya sendiri, dengan hak berbeda.' },
-    serah: { judul: 'Serah terima',    ringkas: 'ganti kepengurusan tanpa kehilangan data dan akses.' }
+    serah: { judul: 'Pergantian pengurus', ringkas: 'ganti kepengurusan tiap periode tanpa kehilangan data dan akses.' }
   };
   /* yang ditawarkan di pop up langganan */
-  /* V4: Broadcast dan Serah terima ditahan (feedback V3) — panelnya masih ada di kode,
-     tapi tab dan tawarannya dicabut sampai mobile app / modul pergantian pengurus ada */
-  const URUT = ['dasbor', 'info', 'onboard', 'jawab', 'email', 'akses'];
+  /* Pergantian pengurus dibuka lagi (feedback demo Mata Garuda, Des 2026) */
+  const URUT = ['dasbor', 'info', 'onboard', 'jawab', 'email', 'akses', 'serah'];
 
   /* contoh kelompok jawaban. Alumni/himpunan punya kolom jurusan; bentuk lain
      punya cabang. Satu kelompok sengaja meragukan — mesin boleh mengusulkan,
@@ -1407,6 +1406,15 @@
     ['Akses pengurus', 'Undang pengurus lain dengan hak masing-masing.']
   ];
   let B = null;   /* isi pop up yang sedang terbuka */
+  /* QRIS dibatasi Rp2.000.000 per transaksi (sama dengan production, QRIS_MAX_AMOUNT).
+     Durasi panjang tidak dikunci — yang dikunci metode QRIS-nya, dengan alasan yang terlihat
+     (feedback demo Mata Garuda, Des 2026: durasi 12 bulan & 2 tahun ter-disable tanpa penjelasan). */
+  const QRIS_MAKS = 2000000;
+  function bigHtml(){
+    return B.big
+      ? IK.cek + '<span><b>Permintaan Big Organization terkirim.</b> Tim Kolavo menghubungimu lewat email dalam 1×24 jam untuk kontrak dan invoice.</span>'
+      : IK.kantor + '<span>' + (B.n >= 1000 ? '<b>Sudah di batas 1.000 anggota.</b> ' : '') + 'Lebih dari 1.000 anggota? Paket <b>Big Organization</b>: kontrak dan invoice dari tim Kolavo, dibayar lewat tautan pembayaran (transfer bank atau virtual account). <button type="button" class="kl-tautan" data-sb-big>Hubungi tim Kolavo</button></span>';
+  }
   function hitungB(){
     const H = window.KolavoHarga;
     if(B.mode !== 'tambah'){ const h = H(B.n, B.p, B.bulan); return { h: h, bayar: h.total }; }
@@ -1457,7 +1465,8 @@
       r += '<div><dt>Diskon ' + Math.round(h.diskon * 100) + '% · ' + durasiTeks(h.bulan) + '</dt><dd>− ' + rpx(h.potongan) + '</dd></div>';
     }
     return '<dl class="kalk-rinci sb-rinci">' + r + '</dl>' +
-      '<p class="kalk-v"><span>' + (B.mode === 'tambah' ? 'Dibayar sekarang' : 'Total ' + durasiTeks(B.bulan)) + '</span><b>' + rpx(c.bayar) + '</b></p>';
+      '<p class="kalk-v"><span>' + (B.mode === 'tambah' ? 'Dibayar sekarang' : 'Total ' + durasiTeks(B.bulan)) + '</span><b>' + rpx(c.bayar) + '</b></p>' +
+      (c.bayar > QRIS_MAKS ? '<p class="sb-qris-catat">Total di atas Rp2.000.000 — batas QRIS per transaksi. Bayar dengan kartu atau GoPay; semua durasi tetap bisa dipilih.</p>' : '');
   }
   function stepHtml(id, nilai, min, max, label){
     return '<div class="kalk-step" role="group" aria-label="' + label + '">' +
@@ -1489,7 +1498,9 @@
       '<div class="sb-kanan"><p class="sek-lbl">' + (tambah ? 'Kapasitas baru' : 'Atur kapasitas') + '</p>' +
         '<div class="sb-baris-k"><label class="kalk-l" for="sbN"><span class="kalk-lt">Kapasitas anggota</span><b id="sbNV">' + B.n.toLocaleString('id-ID') + '</b></label>' +
           '<input type="range" id="sbN" min="' + minAnggota() + '" max="1000" step="10" value="' + B.n + '">' +
-          '<p class="sek-kecil">Saat ini ' + D.jumlahAnggota() + ' anggota. Kapasitas bisa ditambah kapan saja.</p></div>' +
+          '<p class="sek-kecil">Saat ini ' + D.jumlahAnggota() + ' anggota. Kapasitas bisa ditambah kapan saja.</p>' +
+          /* > 1.000 anggota: Big Organization, kontrak + invoice dari tim Kolavo (Portal) */
+          '<p class="sb-big' + (B.n >= 1000 ? ' penuh' : '') + '" id="sbBig">' + bigHtml() + '</p></div>' +
         '<div class="sb-baris-k sb-sejajar"><span class="kalk-l"><span class="kalk-lt">Kursi peninjau</span></span>' + stepHtml('p', B.p, minPeninjau(), 20, 'Kursi peninjau') + '</div>' +
         durasi +
         '<div id="sbRingkas">' + ringkasHtml() + '</div>' +
@@ -1503,9 +1514,12 @@
   let qrisTimer = null;
   function htmlBayar(){
     const c = hitungB(), l = langganan(), tambah = B.mode === 'tambah';
+    const lewatQris = c.bayar > QRIS_MAKS;
+    if(lewatQris && B.metode === 'qris') B.metode = 'kartu';
     const pilih = BAYAR.map(function(b){
-      return '<label class="sb-metode' + (B.metode === b.k ? ' on' : '') + '"><input type="radio" name="sbMetode" value="' + b.k + '" data-sb-metode' + (B.metode === b.k ? ' checked' : '') + '>' +
-        '<span class="sb-metode-ic" aria-hidden="true">' + b.ic + '</span><span class="t"><b>' + b.h + '</b><small>' + b.sub + '</small></span>' +
+      const mati = b.k === 'qris' && lewatQris;
+      return '<label class="sb-metode' + (B.metode === b.k ? ' on' : '') + (mati ? ' mati' : '') + '"><input type="radio" name="sbMetode" value="' + b.k + '" data-sb-metode' + (B.metode === b.k ? ' checked' : '') + (mati ? ' disabled' : '') + '>' +
+        '<span class="sb-metode-ic" aria-hidden="true">' + b.ic + '</span><span class="t"><b>' + b.h + '</b><small>' + (mati ? 'Tidak tersedia: batas QRIS Rp2.000.000 per transaksi.' : b.sub) + '</small></span>' +
         (l && l.metode === b.k ? '<span class="sb-dipakai">Dipakai sebelumnya</span>' : '') + '</label>';
     }).join('');
     let detail = '';
@@ -1596,6 +1610,12 @@
     if(pd){ B.p = Math.max(minPeninjau(), Math.min(20, B.p + (+pd.dataset.sbP))); gambarBeli(); return; }
     const du = e.target.closest('[data-sb-durasi]');
     if(du){ B.bulan = +du.dataset.sbDurasi; gambarBeli(); return; }
+    if(e.target.closest('[data-sb-big]')){
+      B.big = true; gambarBeli();
+      catat('Kamu meminta penawaran Big Organization (di atas 1.000 anggota)');
+      toast('Permintaan terkirim. Tim Kolavo menghubungimu dalam 1×24 jam.');
+      return;
+    }
     if(e.target.closest('[data-sb-lanjut]')){ B.langkah = 'bayar'; gambarBeli(); return; }
     if(e.target.closest('[data-sb-kembali]')){ B.langkah = 'paket'; gambarBeli(); return; }
     if(e.target.closest('[data-sb-bayar]')){
@@ -1619,6 +1639,8 @@
     el('sbNV').textContent = B.n.toLocaleString('id-ID');
     el('sbRingkas').innerHTML = ringkasHtml();
     el('sbKakiTotal').textContent = rpx(hitungB().bayar);
+    const big = el('sbBig');
+    if(big){ big.classList.toggle('penuh', B.n >= 1000); big.innerHTML = bigHtml(); }
     const cta = modal.querySelector('[data-sb-lanjut]');
     if(cta) cta.disabled = B.mode === 'tambah' && hitungB().bayar <= 0;
   });

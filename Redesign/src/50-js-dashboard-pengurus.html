@@ -170,6 +170,22 @@
     'Galih Pramudya':  [{ platform: 'Instagram', akun: '@galihpramudya' }],
     'Dimas Aryo':      [{ platform: 'LinkedIn', akun: 'linkedin.com/in/dimas-aryo' }, { platform: 'X (Twitter)', akun: '@dimasriset' }]
   };
+  /* komunitas lain yang sudah menerima pendaftar di Kolavo (feedback demo Mata Garuda, Des 2026):
+     peninjau cabang bisa melihat pendaftar sudah tercatat di pusat/komunitas lain. Nama contoh. */
+  const KOM_SEED = {
+    'Putri Maharani':  [{ nama: 'Forpastara', peran: 'Anggota', sejak: 'Mei 2024' }],
+    'Rina Kartika':    [{ nama: 'PPI Jakut', peran: 'Sekretaris', sejak: 'Maret 2023' }, { nama: 'Forpastara', peran: 'Anggota', sejak: 'Juni 2024' }],
+    'Galih Pramudya':  [{ nama: 'IKA TIK PNJ', peran: 'Anggota', sejak: 'September 2024' }],
+    'Dimas Aryo':      [{ nama: 'IKA TIK PNJ', peran: 'Anggota', sejak: 'Januari 2025' }],
+    'Yoga Saputra':    [{ nama: 'PPI Jakut', peran: 'Anggota', sejak: 'Agustus 2025' }]
+  };
+  function komLainHtml(r){
+    const daftar = (r.komLain || []).filter(function(k){ return !D.kom || (k.nama !== D.kom.nama && k.nama !== D.kom.alias); });
+    if(!daftar.length) return '<span class="kl-komlain-kosong">Belum bergabung di komunitas lain di Kolavo</span>';
+    return '<span class="kl-komlain">' + daftar.map(function(k){
+      return '<span class="kl-komlain-i"><b>' + lolos(k.nama) + '</b>' + lolos(k.peran) + ' · sejak ' + lolos(k.sejak) + '</span>';
+    }).join('') + '</span>';
+  }
   const SOSMED_URL = { 'Instagram': 'https://instagram.com/', 'TikTok': 'https://tiktok.com/@', 'X (Twitter)': 'https://x.com/', 'Threads': 'https://www.threads.net/@', 'YouTube': 'https://youtube.com/@' };
   function sosmedHtml(daftar){
     return '<span class="kl-sosmed">' + daftar.map(function(s){
@@ -272,7 +288,7 @@
         id: 'r' + i, nama: s.nama, panggil: s.panggil, full: s.full, jk: s.jk,
         kerja: s.kerja, kota: s.kota, wa: s.wa, email: s.email, lengkap: !kurang.length, kurang: kurang,
         waktu: s.waktu, hari: s.hari, tahun: s.tahun, beri: s.beri || '', cari: s.cari || '',
-        jwb: jawabPerId(s), sosmed: SOSMED_SEED[s.nama] || []
+        jwb: jawabPerId(s), sosmed: SOSMED_SEED[s.nama] || [], komLain: (KOM_SEED[s.nama] || []).slice()
       });
     });
     D.tab = 'minta';
@@ -456,12 +472,19 @@
     return [{ id: 'kerja', judul: 'Pekerjaan', tipe: 'daftar' }, { id: 'kota', judul: 'Domisili', tipe: 'daftar' }]
       .concat(pertanyaanPengurus().map(function(t){
         return { id: 'q:' + t.id, qid: t.id, judul: t.judul || 'Pertanyaan', tipe: t.tipe, opsi: t.opsi };
-      }));
+      }))
+      /* kelompok Kontribusi & dicari (topik yang sama dengan halaman Kontribusi & dicari) —
+         feedback demo Mata Garuda, Des 2026 */
+      .concat([{ id: 'beri', judul: 'Kontribusi (topik)', tipe: 'daftar' }, { id: 'cari', judul: 'Yang dicari (topik)', tipe: 'daftar' }]);
   }
   function nilaiSaring(o, s){
     if(!o) return '';
     if(s.id === 'kerja') return o.kerja || '';
     if(s.id === 'kota') return o.kota || '';
+    if(s.id === 'beri' || s.id === 'cari'){
+      const t = s.id === 'beri' ? o.beri : (o.cari != null ? o.cari : '');
+      return t ? topikDari(t) : '';
+    }
     const j = (o.jawaban || []).filter(function(x){ return x.id === s.qid; })[0];
     return j && !j.kosong && j.nilai && j.nilai !== '—' ? String(j.nilai) : '';
   }
@@ -511,8 +534,67 @@
         sumbu.map(function(x){ return '<option value="' + lolos(x.id) + '"' + (x.id === f.q ? ' selected' : '') + '>' + lolos(x.judul) + '</option>'; }).join('') +
       '</select>' + nilai +
       (f.q ? '<button type="button" class="kl-saring-x" data-saring-hapus="' + kunci + '">Hapus saringan</button>' : '') +
-      (saringAktif(f) ? '<p class="kl-saring-n">Menampilkan <b>' + tampil + '</b> dari ' + orang.length + ' ' + jenis + '</p>' : '') +
+      '<button type="button" class="btn outline sm kl-unduh" data-unduh="' + kunci + '">' + IKON_UNDUH + 'Unduh data ' + jenis + ' (CSV)</button>' +
+      (saringAktif(f) ? '<p class="kl-saring-n">Menampilkan <b>' + tampil + '</b> dari ' + orang.length + ' ' + jenis + ' · unduhan mengikuti saringan ini</p>' : '') +
     '</div>';
+  }
+  const IKON_UNDUH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>';
+
+  /* ---------- unduh data pendaftar/anggota (feedback demo Mata Garuda, Des 2026) ----------
+     Pengurus memverifikasi pendaftar ke lembaga lain (mis. pemberi beasiswa), jadi datanya
+     bisa diunduh sebagai CSV. Mengikuti saringan yang sedang aktif. */
+  let unduhan = null;
+  if(window.claude && typeof window.claude.use === 'function'){
+    window.claude.use('downloads').then(function(d){ unduhan = d; }, function(){});
+  }
+  function selCsv(v){ v = String(v == null ? '' : v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function unduhCsv(nama, baris, pesan){
+    /* \ufeff = BOM supaya Excel membaca UTF-8 */
+    const csv = '\ufeff' + baris.map(function(b){ return b.map(selCsv).join(','); }).join('\n');
+    if(unduhan){
+      unduhan.save({ filename: nama, data: csv }).then(function(){ toast(pesan); }, function(err){
+        const k = err && err.code;
+        if(k === 'declined') return;
+        toast(k === 'rate_limited' ? 'Konfirmasi unduhan masih terbuka.' : 'Unduhan tidak tersedia di tampilan ini.');
+      });
+      return;
+    }
+    try{
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = nama;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      toast(pesan);
+    }catch(err){ toast('Unduhan diblokir di pratinjau ini. Di produk, berkas CSV langsung terunduh.'); }
+  }
+  function unduhData(kunci){
+    const f = D.saring[kunci], minta = kunci === 'minta';
+    const daftar = minta
+      ? D.minta.filter(function(r){ return cocokSaring(r, f); })
+      : D.pengurus.map(function(p){ return D.mem[p.nama]; }).concat(D.anggotaBiasa.map(function(n){ return D.mem[n]; }))
+          .filter(function(m){ return m && cocokSaring(m, f); });
+    if(!daftar.length){ toast('Tidak ada data untuk diunduh.'); return; }
+    const tanya = pertanyaanPengurus();
+    const kepala = ['Nama lengkap', 'Panggilan', 'Jenis kelamin', 'Pekerjaan', 'Domisili', 'WhatsApp', 'Email']
+      .concat(tanya.map(function(t){ return t.judul || 'Pertanyaan'; }))
+      .concat(['Kontribusi', 'Yang dicari'])
+      .concat(minta ? ['Komunitas lain di Kolavo', 'Minta gabung'] : ['Nomor anggota', 'Jabatan']);
+    const baris = daftar.map(function(o){
+      const jab = (D.pengurus.filter(function(p){ return p.nama === o.nama; })[0] || {}).jabatan || 'Anggota';
+      return [o.full || o.nama, o.panggil === 'Kamu' ? '' : o.panggil, o.jk, o.kerja, o.kota, o.wa, o.email]
+        .concat(tanya.map(function(t){
+          const j = (o.jawaban || []).filter(function(x){ return x.id === t.id; })[0];
+          return j && !j.kosong && j.nilai !== '—' ? j.nilai : '';
+        }))
+        .concat([o.beri || '', o.cari || ''])
+        .concat(minta
+          ? [(o.komLain || []).map(function(k){ return k.nama + ' (' + k.peran + ', sejak ' + k.sejak + ')'; }).join('; '), o.waktu]
+          : [o.id || '', jab]);
+    });
+    const slug = (D.kom && D.kom.slug) || 'komunitas';
+    unduhCsv((minta ? 'pendaftar-' : 'anggota-') + slug + '.csv', [kepala].concat(baris),
+      daftar.length + ' ' + (minta ? 'pendaftar' : 'anggota') + ' diunduh sebagai CSV. Berisi data pribadi — simpan hanya untuk verifikasi.');
   }
   const IKON_SARING = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7Z"/></svg>';
 
@@ -585,6 +667,7 @@
           baris2('Email', lolos(r.email)) +
           (r.sosmed && r.sosmed.length ? baris2('Media sosial', sosmedHtml(r.sosmed)) : '') +
           baris2('Jenis kelamin', lolos(r.jk)) +
+          baris2('Komunitas lain', komLainHtml(r)) +
           baris2('Kelengkapan profil', kelengkapan(r)) +
         '</div>';
 
@@ -891,7 +974,8 @@
     const wadah = el('klPengurusList');
     const satuPeninjau = D.peninjau.length <= 1;
     wadah.innerHTML = '<p class="kl-sub">Semua pengurus bisa melihat struktur ini dan menyunting perkenalannya sendiri. Hak menyetujui pendaftaran dipegang <b>peninjau pendaftaran</b> — boleh beberapa orang sekaligus, dan bisa kamu tambah atau lepas kapan saja. Selalu ada minimal satu peninjau.' +
-        (D.kapasitas && D.kapasitas() ? ' Kursi peninjau terpakai <b>' + D.peninjau.length + ' dari ' + D.kapasitas().peninjau + '</b>.' : '') + '</p>' + D.pengurus.map(function(p){
+        (D.kapasitas && D.kapasitas() ? ' Kursi peninjau terpakai <b>' + D.peninjau.length + ' dari ' + D.kapasitas().peninjau + '</b>.' : '') +
+        ' Periode kepengurusan berakhir? Siapkan serah terimanya di <button type="button" class="kl-tautan" data-ke-tab="serah">Pergantian pengurus</button>.</p>' + D.pengurus.map(function(p){
       const m = D.mem[p.nama] || { nama: p.nama, kerja: '', kota: '' };
       const ini = adaPeninjau(p.nama);
       const nm = lolos(p.nama) + '<span class="kl-jabatan">' + lolos(p.jabatan) + '</span>' +
@@ -1110,6 +1194,8 @@
     return terbaik;
   }
   function topikDari(teks){ return topikRinci(teks).nama; }
+  /* dipakai filter daftar anggota di halaman komunitas (50-js-layar-komunitas) */
+  D.topikDari = topikDari;
   /* kata kunci yang cocok ditebalkan, supaya kelihatan kenapa jawaban masuk topiknya */
   function tandaiKata(teks, cocok){
     let h = lolos(teks);
@@ -1582,6 +1668,8 @@
       pilihTab(subPertama(induk.dataset.induk));
       return;
     }
+    const keTab = e.target.closest('[data-ke-tab]');
+    if(keTab){ pilihTab(keTab.dataset.keTab); return; }
     const tab = e.target.closest('.kl-tab');
     if(tab){ pilihTab(tab.dataset.tab); return; }
 
@@ -1741,6 +1829,8 @@
 
     const al = e.target.closest('[data-alihat]');
     if(al){ D.anggotaLihat = al.dataset.alihat; gambarAnggota(); return; }
+    const ud = e.target.closest('[data-unduh]');
+    if(ud){ unduhData(ud.dataset.unduh); return; }
     const sh = e.target.closest('[data-saring-hapus]');
     if(sh){ D.saring[sh.dataset.saringHapus] = { q: '', v: '' }; D.halAnggota = 0; (sh.dataset.saringHapus === 'minta' ? gambarMinta : gambarAnggota)(); return; }
     if(e.target.closest('[data-kt-atur]')){ D.kontri.atur = !D.kontri.atur; D.kontri.baru = null; gambarKontri(); return; }

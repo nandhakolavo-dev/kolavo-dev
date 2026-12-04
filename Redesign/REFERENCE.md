@@ -1983,14 +1983,29 @@ Mengikuti keputusan saat fitur Advance dibangun di repo production (PR satriawin
 ## Acuan revisi: Demo bersama Mata Garuda Pusat (Des 2026)
 
 Sumber: `Feedback dari Demo Bersama Mata Garuda (Pusat)/` di root repo (catatan + 2 tangkapan
-layar). Belum ada yang dikerjakan; daftar ini titik awal revisi berikutnya.
+layar). Dikerjakan 4 Des 2026, kecuali MG-5 (kolaborasi → sertifikat, masih eksplorasi).
 
-- **Daftar anggota:** filter kesamaan keanggotaan dari jawaban pertanyaan pendaftaran, dan filter
-  kesamaan kelompok Kontribusi & Dicari.
-- **Verifikasi pendaftar:** unduh data pendaftar (untuk dicek ke LPDP); peninjau melihat komunitas
-  lain yang dimiliki pendaftar (mis. MG Jawa Barat melihat pendaftar sudah anggota MG pusat).
-- **Pertanyaan pendaftaran > 5:** didiskusikan dulu dengan pengurus MG, cari work around.
-- **Kolaborasi → sertifikat:** perlu dieksplorasi.
+- **MG-1 & MG-2: kesamaan di daftar anggota.** Halaman komunitas (`50-js-layar-komunitas`):
+  filter bertambah satu per pertanyaan pendaftaran (yang tampil di profil, bukan tahun — sudah jadi
+  sumbu sendiri — dan bukan jawaban panjang/alasan), plus **Kontribusi** dan **Yang dicari** per
+  topik. Topiknya sama dengan dashboard › Kontribusi & dicari (`D.topikDari`). Chip **Sama denganku**
+  di sebelah "Belum kenalan" menyaring anggota yang punya kesamaan (pekerjaan, domisili, tahun,
+  jawaban, topik) dan menuliskan kesamaannya di tiap baris, termasuk "Bisa bantu yang kamu cari"
+  (topik Kontribusi dia = topik Yang dicari-mu). Jawaban kotak centang disimpan sebagai daftar;
+  `lolosFilter` mencocokkan salah satunya. Anggota contoh yang tidak punya "Yang dicari" diberi
+  kalimat contoh (`CARI_CONTOH`, tetap per orang) supaya profil dan filter konsisten.
+  Dashboard › saring jawaban (Permintaan gabung & Anggota) juga dapat sumbu Kontribusi/Yang dicari (topik).
+- **MG-3: unduh data.** Tombol **Unduh data pendaftar/anggota (CSV)** di bilah saring
+  (`50-js-dashboard-pengurus`, `unduhData`), mengikuti saringan aktif. Kolom: identitas, kontak,
+  semua jawaban pendaftaran, Kontribusi, Yang dicari, lalu komunitas lain + waktu daftar (pendaftar)
+  atau nomor anggota + jabatan (anggota). Esensial dan Advance. Di viewer Artifact lewat kapabilitas
+  `downloads`; di luar itu tautan Blob.
+- **MG-4: lebih dari 5 pertanyaan.** Esensial tetap 5. Komunitas yang Advance-nya aktif boleh sampai
+  **10** saat disunting (Pengaturan komunitas) — `maks()` di `50-js-layar-buat`. Batas dihitung tanpa
+  Nama Panggilan. Belum dibahas dengan pengurus MG; angka 10 titik awal.
+- **Nana-1: komunitas lain pendaftar.** Kartu peninjau › Data profil punya baris **Komunitas lain**
+  (nama, peran, sejak) dari keanggotaan Kolavo-nya; komunitas yang sedang ditinjau tidak ikut.
+  Contoh di `KOM_SEED`.
 - **Bug (dicek 4 Des 2026):**
   - Domisili kartu komunitas kosong bila hanya negara diisi — **hanya di production**. Prototipe sudah
     benar (lokasi tampil = kota → provinsi → negara). Penyebab di repo production:
@@ -2000,6 +2015,13 @@ layar). Belum ada yang dikerjakan; daftar ini titik awal revisi berikutnya.
     Prototipe **sudah diperbaiki**: `orangKontri()` di `50-js-dashboard-pengurus` memasukkan diri sendiri
     (dari profil Kolavo, ditandai "Kamu", tombol "Profilku"). Production masih menyaring `!person.isSelf`
     di `ContributionsPanel.tsx`.
-- **Langganan:** jalan untuk > 1.000 anggota (Big Organization) kurang jelas; saat kapasitas
-  maksimal dipilih, durasi 12 bulan dan 2 tahun ter-disable.
-- **Pergantian pengurus** hilang di redesign — perlu dikembalikan.
+- **Nana-4: langganan.** Pop up Advance tidak mengunci durasi. Yang dikunci metode **QRIS** bila total
+  > Rp2.000.000 (batas per transaksi, sama dengan `QRIS_MAX_AMOUNT` production), dengan alasan tertulis;
+  metode pindah ke kartu. Di bawah slider kapasitas ada catatan **Big Organization** (> 1.000 anggota):
+  kontrak + invoice dari tim Kolavo lewat tautan pembayaran (Portal), tombol "Hubungi tim Kolavo"
+  mencatat permintaan. Production masih mengunci durasi 12 bulan/2 tahun — perlu diselaraskan.
+- **Nana-5: pergantian pengurus dikembalikan.** Tab **Pergantian pengurus** (Advance, di bawah
+  Struktur Kepengurusan) membuka panel serah terima yang sudah ada (`gambarSerah`: ketua baru,
+  pemegang langganan, nasib pengurus lama, tanggal, sejarah kepengurusan). Struktur Kepengurusan
+  menautnya (`data-ke-tab`). Ikut ditawarkan di daftar fitur pop up langganan.
+- **MG-5 (sertifikat kolaborasi):** belum dikerjakan, perlu eksplorasi.

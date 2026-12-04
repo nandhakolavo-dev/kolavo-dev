@@ -33,7 +33,12 @@
     'Himpunan'     : { judul: 'Angkatan',         tanya: 'Kamu angkatan berapa?' },
     'Komunitas'    : { judul: 'Tahun Bergabung',  tanya: 'Sejak kapan kamu ikut di sini?' }
   };
-  const MAKS = 5;
+  /* batas pertanyaan: 5 di Esensial. Komunitas yang berlangganan Advance boleh sampai 10
+     (feedback demo Mata Garuda, Des 2026: verifikasi pendaftar butuh lebih dari 5 pertanyaan).
+     Hanya berlaku saat menyunting komunitas yang Advance-nya aktif. */
+  const MAKS_ESENSIAL = 5, MAKS_ADVANCE = 10;
+  function advanceAktif(){ const D = window.KolavoDashboard; return !!(modeSunting && D && D.sekAktif); }
+  function maks(){ return advanceAktif() ? MAKS_ADVANCE : MAKS_ESENSIAL; }
 
   /* pertanyaan kedua bawaan: alasan bergabung — paling sering dipakai pengurus
      untuk menyaring, dan jadi bahan Tinjau jawaban / Kelompokkan. Tetap bisa
@@ -211,10 +216,13 @@
         '</div>';
       }).join('');
 
-    el('bkTambah').disabled = tanya.length >= MAKS;
-    el('bkTanyaSisa').textContent = tanya.length >= MAKS
-      ? 'Sudah lima pertanyaan — batasnya di sini. Formulir yang panjang bikin orang berhenti di tengah.'
-      : 'Maksimal lima pertanyaan. Formulir yang panjang bikin orang berhenti di tengah.';
+    const M = maks(), adv = advanceAktif();
+    el('bkTambah').disabled = tanya.length >= M;
+    el('bkTanyaSisa').textContent = adv
+      ? (tanya.length >= M ? 'Sudah sepuluh pertanyaan — batas paket Advance.' : 'Advance aktif: maksimal sepuluh pertanyaan. Taruh yang paling penting di atas — formulir panjang bikin orang berhenti di tengah.')
+      : (tanya.length >= M
+        ? 'Sudah lima pertanyaan — batas paket Esensial. Butuh lebih untuk verifikasi pendaftar? Advance memuat hingga sepuluh pertanyaan.'
+        : 'Maksimal lima pertanyaan (Advance: sepuluh). Formulir yang panjang bikin orang berhenti di tengah.');
   }
 
   function lolos(s){
@@ -242,7 +250,7 @@
   }
 
   el('bkTambah').addEventListener('click', function(){
-    if(tanya.length >= MAKS) return;
+    if(tanya.length >= maks()) return;
     simpanTanya();
     urut++;
     tanya.push({ id: 'q' + urut, judul: '', tanya: '', tipe: 'teks', wajib: false, bawaan: false });
