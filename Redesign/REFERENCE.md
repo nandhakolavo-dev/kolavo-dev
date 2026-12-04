@@ -2025,3 +2025,4 @@ layar). Dikerjakan 4 Des 2026, kecuali MG-5 (kolaborasi → sertifikat, masih ek
   pemegang langganan, nasib pengurus lama, tanggal, sejarah kepengurusan). Struktur Kepengurusan
   menautnya (`data-ke-tab`). Ikut ditawarkan di daftar fitur pop up langganan.
 - **MG-5 (sertifikat kolaborasi):** belum dikerjakan, perlu eksplorasi.
+- **Production:** kedua bug diperbaiki di PR satriawinarah/kolavo#25 (4 Des 2026, menunggu review Satria).
