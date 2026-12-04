@@ -377,6 +377,46 @@ body:not(.authed) .gate{display:grid; grid-template-columns:1.05fr .95fr; min-he
   .print-area,.print-area *{visibility:visible}
   .print-area{position:absolute; left:0; top:0; width:100%; border:0; box-shadow:none}
 }
+/* ----- Invoice kontrak & link pembayaran (Big Organization) ----- */
+.line-row{display:grid; grid-template-columns:1fr 170px 42px; gap:8px; margin-bottom:8px}
+.iconbtn{width:42px; height:44px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--muted); display:grid; place-items:center}
+.iconbtn svg{width:16px; height:16px}
+.iconbtn:hover{color:var(--danger); border-color:var(--danger)}
+.paylink{display:flex; align-items:center; gap:10px; background:var(--surface-2); border:1px dashed var(--primary); border-radius:12px; padding:10px 12px; font-size:13px}
+.paylink svg{width:16px; height:16px; flex:none; color:var(--primary)}
+.paylink code{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--primary); font-weight:600; font-family:inherit}
+.paylink.off{border-color:var(--line)}
+.paylink.off svg,.paylink.off code{color:var(--faint)}
+.paylink.off code{text-decoration:line-through}
+.mth{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.panel-h{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+.demo-bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--warn-bg); color:var(--warn); border-radius:12px; padding:10px 14px; font-size:12.5px; margin-bottom:14px}
+.demo-bar > svg{width:16px; height:16px; flex:none}
+.demo-bar .grow{flex:1; min-width:220px}
+.bframe{border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--surface); box-shadow:var(--shadow)}
+.bframe-top{display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--surface-2); border-bottom:1px solid var(--line)}
+.bframe-dots{display:flex; gap:6px}
+.bframe-dots i{width:10px; height:10px; border-radius:50%; background:var(--line)}
+.bframe-url{flex:1; min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-pill); padding:5px 14px; font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.payer{max-width:520px; margin:0 auto; padding:28px 22px 30px}
+.payer-h{display:flex; align-items:center; justify-content:space-between; margin-bottom:22px}
+.payer-logo{font-weight:700; font-size:22px; color:var(--primary); letter-spacing:-.01em}
+.payer-logo b{color:var(--accent)}
+.payer-amt{font-size:30px; font-weight:700; margin:4px 0 2px; font-variant-numeric:tabular-nums}
+.payer-sec{border-top:1px solid var(--line); padding-top:16px; margin-top:16px}
+.payer-sec > summary{cursor:pointer; font-weight:600; font-size:13px}
+.payer-k{font-weight:600; font-size:13px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px}
+.payer .opt.row{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin-bottom:8px}
+.payer .opt.row .go{color:var(--primary); font-weight:600}
+.payer .opts.four .opt{text-align:center; padding:10px 6px}
+.va{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:14px; font-size:20px; font-weight:700; letter-spacing:.04em; font-variant-numeric:tabular-nums}
+.payer ol{padding-left:18px; color:var(--muted); font-size:12.5px; line-height:1.7; margin:12px 0 0}
+.payer .btn.full{width:100%; height:48px; margin-top:16px}
+.payer-done{text-align:center; padding:10px 0}
+.payer-done .ok-ic{width:56px; height:56px; border-radius:50%; background:var(--ok-bg); color:var(--ok); display:grid; place-items:center; margin:0 auto 12px}
+.payer-done .ok-ic svg{width:28px; height:28px}
+.payer-qr{display:block; width:184px; height:184px; margin:6px auto 10px; padding:10px; background:#fff; border-radius:12px; border:1px solid var(--line)}
+@media (max-width:560px){ .line-row{grid-template-columns:1fr 120px 42px} .payer{padding:22px 14px} .payer .opts.four{grid-template-columns:repeat(2,1fr)} }
 </style>
 </head>
 <body>
@@ -499,7 +539,7 @@ function harga(kap,pen,bulan){
   const dk=b>=24?.10:b>=6?.05:0, kotor=pb*b;
   return {n,p,b,tarif,ba,bp,pb,dk,potongan:kotor*dk,total:Math.round(kotor*(1-dk)),netBln:kotor*(1-dk)/b};
 }
-const SIKLUS={0:'—',1:'Bulanan',6:'6 bulan',12:'12 bulan',24:'2 tahun'};
+const SIKLUS={0:'—',1:'Bulanan',3:'3 bulan',6:'6 bulan',12:'12 bulan',24:'2 tahun'};
 const PAKET={FREE:'Esensial','Advance':'Advance','Big Org':'Big Organization'};
 
 /* ---------- Data komunitas ---------- */
@@ -527,6 +567,9 @@ const subs=[
  {alias:'Kopi Bogor', nama:'Komunitas Pecinta Kopi Bogor', paket:'Advance', kap:40, anggota:35, pen:1, bulan:1, mulai:'2026-03-15', berakhir:'2026-08-01', metode:'QRIS', auto:false,
   pengurus:[{nama:'Galih Permana',jabatan:'Pendiri',email:'galih.p@contoh.id',wa:'+62 838-2201-5579'}]},
 ];
+/* Prospek Big Organization dari demo Des 2026: masih Esensial, alumninya ±60.000 (lihat folder Feedback Mata Garuda) */
+subs.push({alias:'MG Pusat', nama:'Mata Garuda (Pusat)', paket:'FREE', kap:20, anggota:20, pen:1, bulan:0, mulai:'2026-10-02', metode:'—', auto:false, target:5000,
+  pengurus:[{nama:'Raka Pradipta',jabatan:'Ketua Umum',email:'raka.p@contoh.id',wa:'+62 812-7710-3326'},{nama:'Sekar Ayuningtyas',jabatan:'Bendahara Umum',email:'sekar.a@contoh.id',wa:'+62 813-4402-8815'}]});
 subs.forEach(s=>{ s.kom=[]; s.tangguh=null; s.jadwal=null; });
 const sub=a=>subs.find(s=>s.alias===a);
 
@@ -554,6 +597,44 @@ function invStatus(i){ if(i.refunded>=i.nominal) return 'refund'; if(i.status===
 function renewOf(s){ if(s.paket==='FREE') return null; const l=subInv(s).filter(i=>i.jenis==='Langganan').pop(); return l?addD(l.akhir,1):null; }
 function perLabel(i){ return fdS(i.mulai,i.akhir)+' – '+fd(i.akhir); }
 function jenisLabel(i){ return i.jenis==='Penyesuaian'?'Penyesuaian prorata':(i.rincian.big?'Kontrak '+SIKLUS[i.rincian.b]:'Langganan '+SIKLUS[i.rincian.b].toLowerCase()); }
+/* ---------- Invoice kontrak & link pembayaran (Big Organization) ----------
+   Komunitas di atas 1.000 anggota tidak lewat checkout: tim membuat invoice di sini, sistem membuat
+   link kolavo.app/bayar/<faktur>?k=<kode>, pengurus membayar di halaman itu. Big Organization aktif
+   otomatis begitu pembayaran diterima. QRIS hanya ditawarkan bila totalnya muat satu pembayaran
+   (batas production: server/src/lib/qris.ts, Rp2.000.000). */
+const QRIS_MAKS=2000000, PPN=0.11;
+const METODE={
+ va:{t:'Virtual Account',s:'BCA · Mandiri · BNI · BRI · terkonfirmasi otomatis'},
+ kartu:{t:'Kartu kredit/debit',s:'Visa · Mastercard · JCB'},
+ transfer:{t:'Transfer bank manual',s:'Ke rekening Kolavo · dicek tim 1×24 jam kerja'},
+ qris:{t:'QRIS',s:'Maks. '+rp(QRIS_MAKS)+' sekali bayar'},
+};
+const BANK=['BCA','Mandiri','BNI','BRI'];
+const ACUAN_TARIF=harga(1000,1,1).tarif;   /* tarif Advance per anggota di 1.000 anggota */
+const kodeLink=()=>Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,6);
+const payUrl=i=>'kolavo.app/bayar/'+i.id+(i.link?'?k='+i.link.kode:'');
+function linkStatus(i){ if(!i.link) return null; if(i.status==='lunas') return 'lunas'; if(i.link.status==='nonaktif') return 'nonaktif'; if(i.tempo<TODAY) return 'kedaluwarsa'; return 'aktif'; }
+const metodeAwal=n=>['va','kartu','transfer'].concat(n<=QRIS_MAKS?['qris']:[]);
+function newLink(i,metode){
+  const lama=i.link;
+  i.link={kode:kodeLink(),dibuat:TODAY,jam:jam(),oleh:ME.nama,metode:(metode||metodeAwal(i.nominal)).filter(m=>m!=='qris'||i.nominal<=QRIS_MAKS),status:'aktif',klaim:null};
+  i.riwayat.push({tgl:TODAY,jam:i.link.jam,t:lama?'Link pembayaran dibuat ulang':'Link pembayaran dibuat',s:(lama?'Link lama tidak berlaku · ':'')+i.link.metode.map(m=>METODE[m].t).join(', ')+' · oleh '+ME.nama,kind:''});
+  return i.link;
+}
+/* Big Organization aktif begitu invoice kontraknya lunas (dari link atau dicatat manual) */
+function invAktivasi(i){
+  if(i.link) i.link.status='selesai';
+  if(!i.aktivasi) return false;
+  const s=sub(i.alias), baru=s.paket!=='Big Org';
+  if(s.paket==='FREE') s.dariFree=TODAY;
+  Object.assign(s,i.aktivasi,{berakhir:null,tangguh:null,jadwal:null,metode:'Link pembayaran (invoice)',auto:false},baru?{mulai:i.mulai}:{});
+  log({kat:'Langganan',aksi:'Mengaktifkan Big Organization',target:s.alias,link:{id:'scrKomunitas',p:{alias:s.alias}},ket:`${num(s.kap)} anggota · ${s.pen} peninjau · dari pembayaran ${i.id}`,alias:s.alias});
+  return true;
+}
+function invHitung(d){
+  const kontrak=(+d.kontrak||0)*d.bulan, extra=sum(d.extra,x=>+x.v||0), subt=kontrak+extra, pot=Math.round(subt*(+d.dk||0)/100), dpp=subt-pot, ppn=d.ppn?Math.round(dpp*PPN):0;
+  return {kontrak,extra,subt,pot,dpp,ppn,total:dpp+ppn};
+}
 function newInvoice(o){ const i=Object.assign({id:'INV-'+(1001+invoices.length), pengingat:[], refunded:0, riwayat:[], bayar:null, status:'pending', terbit:TODAY, tempo:addD(TODAY,7)},o); invoices.push(i); return i; }
 
 function subStatus(s){
@@ -687,6 +768,9 @@ const ICON={
  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/>',
  home:'<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"/>',
 };
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]||''}</svg>`;
@@ -697,7 +781,7 @@ const tag=(c,t)=>`<span class="tag ${c}"><span class="dot"></span>${t}</span>`;
 function stTag(st){
   const M={aktif:['ok','Aktif'],'akan berakhir':['warn','Akan berakhir'],tertunggak:['danger','Tertunggak'],ditangguhkan:['danger','Ditangguhkan'],berhenti:['free','Berhenti'],
     lunas:['ok','Lunas'],pending:['warn','Menunggu'],terlambat:['danger','Terlambat'],refund:['pur','Di-refund'],diterima:['ok','Diterima'],gagal:['danger','Gagal'],
-    diproses:['warn','Diproses'],selesai:['ok','Selesai'],terkirim:['ok','Terkirim'],terjadwal:['adv','Terjadwal'],dibatalkan:['free','Dibatalkan'],uji:['free','Email uji']};
+    diproses:['warn','Diproses'],selesai:['ok','Selesai'],nonaktif:['free','Nonaktif'],kedaluwarsa:['danger','Kedaluwarsa'],terkirim:['ok','Terkirim'],terjadwal:['adv','Terjadwal'],dibatalkan:['free','Dibatalkan'],uji:['free','Email uji']};
   const m=M[st]||['free',st]; return tag(m[0],m[1]);
 }
 const paketTag=p=>`<span class="tag ${{FREE:'free','Advance':'adv','Big Org':'big'}[p]}">${PAKET[p]}</span>`;
@@ -928,7 +1012,8 @@ PAGES.scrKapasitas={nav:'scrLangganan',parent:p=>({id:'scrKomunitas',p:{alias:p.
   if(d.paket==='Advance') fields=`<label class="fld"><span class="l">Kapasitas anggota <b id="kapV">${num(Math.min(1000,Math.max(30,ceil10(d.kap))))}</b></span>
       <input type="range" min="30" max="1000" step="10" value="${Math.min(1000,Math.max(30,ceil10(d.kap)))}" data-live="kapRange"><div class="cell-sub">Anggota saat ini ${num(s.anggota)} · ditagih per kelipatan 10</div></label>`;
   if(d.paket==='Big Org') fields=`<div class="grid two-eq" style="gap:12px"><label class="fld"><span class="l">Kapasitas anggota</span><input class="input" type="number" min="1010" step="10" value="${d.kap}" data-live="kapNum" data-f="kap"></label>
-      <label class="fld"><span class="l">Harga kontrak / bulan</span><div class="input-pre"><span>Rp</span><input class="input" type="number" min="0" step="1000" value="${d.kontrak}" data-live="kapNum" data-f="kontrak"></div></label></div>`;
+      <label class="fld"><span class="l">Harga kontrak / bulan</span><div class="input-pre"><span>Rp</span><input class="input" type="number" min="0" step="1000" value="${d.kontrak}" data-live="kapNum" data-f="kontrak"></div></label></div>`+
+      note('info','Big Organization dibayar lewat <b>invoice kontrak</b>: tim membuat invoice, pengurus membayar lewat link, paket aktif otomatis setelah lunas.',btn('Buat invoice kontrak','scrInvoiceBaru',{alias:s.alias},'doc'));
   if(d.paket!=='FREE') fields+=`<div class="fld"><span class="l">Peninjau</span><div class="stepper"><button data-act="kapPen" data-d="-1" aria-label="Kurangi">−</button><span>${d.pen}</span><button data-act="kapPen" data-d="1" aria-label="Tambah">+</button></div><div class="cell-sub" style="margin-top:6px">Rp15.000 untuk yang pertama, +Rp3.000 tiap tambahan</div></div>`;
   return `<div class="grid form-grid"><div class="card panel">
       <h3>Paket</h3><div class="ph-sub" style="margin-bottom:12px">Rumus harga sama dengan kalkulator di kolavo.app</div>
@@ -948,7 +1033,7 @@ const REM_TPL={
  terlambat:{t:'Terlambat',s:'Tegas & sopan'},
 };
 function remBody(tpl,i,s,nm){
-  const head=`Halo ${nm},\n\n`, pay=`\n\nBayar lewat QRIS: kolavo.app/bayar/${i.id}\n\nSalam,\nTim Kolavo`;
+  const head=`Halo ${nm},\n\n`, pay=`\n\nBayar lewat tautan berikut: https://${payUrl(i)}\n\nSalam,\nTim Kolavo`;
   if(tpl==='terlambat') return head+`Tagihan Kolavo ${i.id} untuk ${s.nama} sebesar ${rp(i.nominal)} (periode ${perLabel(i)}) sudah lewat ${diffD(i.tempo,TODAY)} hari dari jatuh tempo ${fd(i.tempo)}. Agar fitur Advance tetap berjalan untuk anggota, mohon selesaikan pembayaran paling lambat ${fd(addD(TODAY,7))}.`+pay;
   if(tpl==='tempo') return head+`Tagihan Kolavo ${i.id} untuk ${s.nama} sebesar ${rp(i.nominal)} jatuh tempo pada ${fd(i.tempo)}.`+pay;
   return head+`Terima kasih sudah memakai Kolavo untuk ${s.nama}. Kami mengingatkan tagihan ${i.id} sebesar ${rp(i.nominal)} untuk periode ${perLabel(i)}, jatuh tempo ${fd(i.tempo)}.`+pay;
@@ -1025,7 +1110,8 @@ PAGES.scrTangguh={nav:'scrLangganan',parent:p=>({id:'scrKomunitas',p:{alias:p.al
 PAGES.scrTagihan={title:'Tagihan',sub:'Faktur langganan seluruh komunitas',render(){
   const st=i=>invStatus(i), f=UI.invF;
   const rows=invoices.slice().reverse().filter(i=>f==='all'||st(i)===f||(f==='pending'&&st(i)==='terlambat'));
-  return `<div class="grid kpis">
+  return `<div class="btn-row" style="justify-content:flex-end;margin-bottom:16px">${btn('Buat invoice kontrak','scrInvoiceBaru',{},'plus')}</div>
+  <div class="grid kpis">
     ${kpi({i:'doc',c:'b',v:rp(sum(invoices,i=>i.nominal)),l:`Total diterbitkan · ${invoices.length} faktur`,act:'filter',k:'invF',v2:'all'})}
     ${kpi({i:'check',c:'g',v:rp(sum(invoices.filter(i=>i.status==='lunas'),i=>i.nominal-i.refunded)),l:'Diterima (bersih refund)',act:'filter',k:'invF',v2:'lunas'})}
     ${kpi({i:'clock',c:'o',v:rp(sum(invoices.filter(i=>i.status==='pending'),i=>i.nominal)),l:`Belum dibayar · ${invoices.filter(i=>i.status==='pending').length} faktur`,act:'filter',k:'invF',v2:'pending'})}
@@ -1033,11 +1119,12 @@ PAGES.scrTagihan={title:'Tagihan',sub:'Faktur langganan seluruh komunitas',rende
   </div><div style="height:20px"></div>
   ${chips('invF',[['all','Semua'],['lunas','Lunas'],['pending','Belum dibayar'],['terlambat','Terlambat'],['refund','Di-refund']])}
   ${table(['No. Faktur','Komunitas','Jenis','Periode','#Nominal','Jatuh tempo','Status','#'],rows.map(i=>{ const s=sub(i.alias);
-    return `<tr class="click" ${G('scrFaktur',{id:i.id})}><td class="cell-main">${i.id}</td><td>${komCell(s)}</td><td class="cell-sub">${jenisLabel(i)}</td><td class="cell-sub">${perLabel(i)}</td><td class="num">${rp(i.nominal)}</td><td class="cell-sub">${fd(i.tempo)}</td><td>${stTag(st(i))}${partTag(i)}</td><td class="num">${detailBtn('scrFaktur',{id:i.id})}</td></tr>`; }),'Tidak ada faktur pada filter ini.')}`;
+    return `<tr class="click" ${G('scrFaktur',{id:i.id})}><td class="cell-main">${i.id}</td><td>${komCell(s)}</td><td class="cell-sub">${jenisLabel(i)}</td><td class="cell-sub">${perLabel(i)}</td><td class="num">${rp(i.nominal)}</td><td class="cell-sub">${fd(i.tempo)}</td><td>${stTag(st(i))}${partTag(i)}${linkStatus(i)==='aktif'?'<span class="tag adv sm">Link aktif</span>':''}</td><td class="num">${detailBtn('scrFaktur',{id:i.id})}</td></tr>`; }),'Tidak ada faktur pada filter ini.')}`;
 }};
 
 /* ----- Faktur ----- */
 function invLines(i){
+  if(i.lines) return i.lines;
   const r=i.rincian;
   if(i.jenis==='Penyesuaian') return [[`Penyesuaian prorata · ${rp(r.dari)} → ${rp(r.ke)} per bulan × ${r.sisa} hari`,i.nominal]];
   if(r.big) return [[`Kontrak Big Organization · ${num(r.n)} anggota, ${r.p} peninjau · ${rp(r.kontrak)} × ${r.b} bulan`,r.total]];
@@ -1047,6 +1134,7 @@ function invLines(i){
 }
 function invTimeline(i){
   const ev=[{k:i.terbit+' 00.01',tgl:i.terbit,jam:'00.01',t:'Faktur diterbitkan',s:`Jatuh tempo ${fd(i.tempo)}`,kind:''}];
+  i.riwayat.forEach(r=>ev.push({k:r.tgl+' '+r.jam,tgl:r.tgl,jam:r.jam,t:r.t,s:r.s,kind:r.kind}));
   i.pengingat.forEach(r=>ev.push({k:r.tgl+' '+r.jam,tgl:r.tgl,jam:r.jam,t:'Pengingat dikirim',s:`${r.tpl} · ${r.saluran.join(' & ')} ke ${r.kepada} · ${r.oleh}`,kind:'warn'}));
   if(i.bayar) ev.push({k:i.bayar.tgl+' '+(i.bayar.jam||'09.00'),tgl:i.bayar.tgl,jam:i.bayar.jam||'09.00',t:'Pembayaran diterima',s:`${i.bayar.metode} · ref ${i.bayar.ref}${i.bayar.oleh?' · dicatat '+i.bayar.oleh:''}`,kind:'ok'});
   refunds.filter(r=>r.tipe==='inv'&&r.ref===i.id).forEach(r=>ev.push({k:r.tgl+' '+r.jam,tgl:r.tgl,jam:r.jam,t:`Refund ${r.id} · ${rp(r.nominal)}`,s:r.alasan,kind:'warn',link:{id:'scrRefundDetail',p:{id:r.id}}}));
@@ -1056,7 +1144,8 @@ function invTimeline(i){
 PAGES.scrFaktur={nav:'scrTagihan',parent:()=>({id:'scrTagihan'}),title:p=>p.id,sub:p=>{ const i=invById(p.id); return i?sub(i.alias).nama:''; },render(p){
   const i=invById(p.id); if(!i) return notFound('Faktur'); const s=sub(i.alias), st=invStatus(i), max=i.nominal-i.refunded;
   const acts=[];
-  if(i.status==='pending'){ acts.push(abtn('Catat pembayaran','payOpen',{id:i.id},'check')); acts.push(btn('Kirim pengingat','scrPengingat',{inv:i.id},'send','ghost')); }
+  if(i.status==='pending'){ acts.push(abtn('Catat pembayaran','payOpen',{id:i.id},'check')); acts.push(btn(i.link?'Kirim link':'Kirim pengingat','scrPengingat',{inv:i.id},'send','ghost'));
+    if(!i.link) acts.push(abtn('Buat link pembayaran','linkMake',{id:i.id},'link','ghost')); }
   if(i.status==='lunas' && max>0) acts.push(btn('Refund','scrRefund',{tipe:'inv',ref:i.id},'refund','ghost'));
   acts.push(abtn('Cetak / PDF','print',{},'print','ghost'));
   acts.push(btn('Buka komunitas','scrKomunitas',{alias:s.alias},'users','ghost'));
@@ -1076,17 +1165,155 @@ PAGES.scrFaktur={nav:'scrTagihan',parent:()=>({id:'scrTagihan'}),title:p=>p.id,s
       <div class="doc-h"><div class="brand" style="padding:0"><div class="mark">K</div><div><div style="font-weight:700;font-size:16px">Kolavo</div><div class="cell-sub">Basecamp digital komunitasmu · kolavo.app</div></div></div>
         <div style="text-align:right"><div class="doc-title">FAKTUR</div><div class="cell-main">${i.id}</div><div class="stamp" style="color:${stampC}">${{lunas:'Lunas',pending:'Belum dibayar',terlambat:'Terlambat',refund:'Di-refund'}[st]}</div></div></div>
       <div class="kv three" style="margin-top:20px"><div><div class="k">Diterbitkan</div><div class="v">${fd(i.terbit)}</div></div><div><div class="k">Jatuh tempo</div><div class="v">${fd(i.tempo)}</div></div><div><div class="k">Periode</div><div class="v">${perLabel(i)}</div></div></div>
-      <div class="kv" style="margin-top:18px"><div><div class="k">Ditagihkan kepada</div><div class="v">${esc(s.nama)}</div><div class="cell-sub">${esc(s.pengurus[0].nama)} · ${esc(s.pengurus[0].email)}</div></div>
-        <div><div class="k">Pembayaran</div><div class="v">${i.bayar?esc(i.bayar.metode):'—'}</div><div class="cell-sub">${i.bayar?fd(i.bayar.tgl)+' · ref '+esc(i.bayar.ref):'Belum ada pembayaran'}</div></div></div>
+      <div class="kv" style="margin-top:18px"><div><div class="k">Ditagihkan kepada</div><div class="v">${esc(i.penerima?i.penerima.lembaga:s.nama)}</div><div class="cell-sub">${i.penerima?esc(i.penerima.nama)+', '+esc(i.penerima.jabatan)+' · '+esc(i.penerima.email)+(i.penerima.npwp?'<br>NPWP '+esc(i.penerima.npwp):''):esc(s.pengurus[0].nama)+' · '+esc(s.pengurus[0].email)}</div></div>
+        <div><div class="k">Pembayaran</div><div class="v">${i.bayar?esc(i.bayar.metode):i.link?'Lewat link pembayaran':'—'}</div><div class="cell-sub">${i.bayar?fd(i.bayar.tgl)+' · ref '+esc(i.bayar.ref):i.link?esc(payUrl(i)):'Belum ada pembayaran'}</div></div></div>
       <table><thead><tr><th>Deskripsi</th><th class="num">Jumlah</th></tr></thead><tbody>
         ${invLines(i).map(([t,v])=>`<tr class="${v<0?'minus':''}"><td>${esc(t)}</td><td class="num">${v<0?'− ':''}${rp(Math.abs(v))}</td></tr>`).join('')}
         <tr class="tot"><td>Total</td><td class="num">${rp(i.nominal)}</td></tr>
         ${i.refunded?`<tr class="minus"><td>Dikembalikan (refund)</td><td class="num">− ${rp(i.refunded)}</td></tr><tr class="tot"><td>Nilai bersih</td><td class="num">${rp(i.nominal-i.refunded)}</td></tr>`:''}
       </tbody></table>
+      ${i.catatan?`<div class="cell-sub" style="margin-top:12px">Catatan: ${esc(i.catatan)}</div>`:''}
       <div class="foot-note">Faktur ini dibuat otomatis oleh sistem Kolavo dan sah tanpa tanda tangan.</div>
     </div>
-    <div class="card panel"><h3>Riwayat faktur</h3><div class="ph-sub" style="margin-bottom:16px">${jenisLabel(i)} · ${esc(s.alias)}</div>${invTimeline(i)}</div>
+    <div>${linkPanel(i)}<div class="card panel"><h3>Riwayat faktur</h3><div class="ph-sub" style="margin-bottom:16px">${jenisLabel(i)} · ${esc(s.alias)}</div>${invTimeline(i)}</div></div>
   </div>`;
+}};
+
+/* ----- Panel link pembayaran di halaman faktur ----- */
+function linkPanel(i){
+  if(!i.link) return '';
+  const ls=linkStatus(i), off=ls!=='aktif', pn=i.penerima?i.penerima.nama:'Pengurus';
+  return `<div class="card panel" style="margin-bottom:16px"><div class="panel-h"><h3>Link pembayaran</h3>${stTag(ls)}</div>
+    <div class="paylink${off?' off':''}">${ic('link')}<code>${esc(payUrl(i))}</code>${off?'':`<button class="linkbtn" data-act="linkCopy" data-id="${i.id}">Salin</button>`}</div>
+    <div class="mth">${i.link.metode.map(m=>`<span class="tag free">${METODE[m].t}</span>`).join('')}</div>
+    <div class="cell-sub" style="margin-top:10px">Dibuat ${fd(i.link.dibuat)}, ${i.link.jam} oleh ${esc(i.link.oleh)} · ${ls==='lunas'?'sudah dibayar':ls==='aktif'?'berlaku sampai '+fd(i.tempo):'tidak bisa dibayar lagi'}</div>
+    ${i.link.klaim&&i.status!=='lunas'?'<div style="height:12px"></div>'+note('warn',`<b>${esc(pn)}</b> melaporkan sudah transfer (${fd(i.link.klaim.tgl)}, ${i.link.klaim.jam}). Cocokkan dengan mutasi rekening, lalu catat pembayarannya.`,abtn('Catat pembayaran','payOpen',{id:i.id},'check')):''}
+    ${i.status!=='lunas'?`<div class="btn-row" style="margin-top:14px">${btn('Lihat sebagai pembayar','scrBayar',{id:i.id},'eye','ghost')}${ls==='aktif'?abtn('Nonaktifkan','linkOff',{id:i.id},'x','ghost'):''}${abtn('Buat link baru','linkMake',{id:i.id},'link','ghost')}</div>`:''}
+  </div>`;
+}
+
+/* ----- Buat invoice kontrak ----- */
+function invDefault(s,seed){
+  const kap=Math.max(1100,s.target||ceil10(s.anggota*1.2));
+  return {seed,alias:s.alias,penerima:0,lembaga:s.nama,npwp:'',kap,pen:Math.max(3,s.pen),kontrak:Math.round(kap*ACUAN_TARIF*0.8/1000)*1000,
+    bulan:12,extra:[],dk:0,ppn:false,tempo:14,metode:{va:true,kartu:true,transfer:true,qris:true},catatan:'',err:''};
+}
+const acuanTeks=d=>`acuan tarif Advance ${rpT(ACUAN_TARIF)}/anggota = ${rp(d.kap*ACUAN_TARIF)}/bln`;
+function metodeHTML(d){
+  const tot=invHitung(d).total;
+  return Object.entries(METODE).map(([k,m])=>{ const off=k==='qris'&&tot>QRIS_MAKS;
+    return `<label class="check"${off?' style="opacity:.55;cursor:not-allowed"':''}><input type="checkbox" data-live="invMt" data-k="${k}" ${d.metode[k]&&!off?'checked':''} ${off?'disabled':''}><span><b>${m.t}</b><br><span class="cell-sub">${off?`Total ${rp(tot)} di atas batas satu pembayaran QRIS (${rp(QRIS_MAKS)})`:m.s}</span></span></label>`; }).join('');
+}
+function invPrevHTML(d){
+  const s=sub(d.alias), h=invHitung(d), pn=s.pengurus[+d.penerima]||s.pengurus[0];
+  const warn=d.kap<=1000?note('warn','Big Organization untuk kapasitas di atas 1.000 anggota. Di bawahnya, pengurus berlangganan Advance sendiri.'):d.kap<s.anggota?note('danger',`Kapasitas di bawah jumlah anggota saat ini (${num(s.anggota)}).`):'';
+  return `<h3>Ringkasan invoice</h3><div class="ph-sub" style="margin-bottom:12px">${esc(d.lembaga||s.nama)} · ${paketTag(s.paket)} → ${paketTag('Big Org')}</div>
+    <div class="brk" style="margin-bottom:14px">
+      <div class="b"><span>Kontrak · ${num(d.kap)} anggota, ${d.pen} peninjau · ${rp(+d.kontrak||0)} × ${d.bulan} bln</span><b>${rp(h.kontrak)}</b></div>
+      ${d.extra.filter(x=>+x.v>0).map(x=>`<div class="b"><span>${esc(x.t||'Item tambahan')}</span><b>${rp(+x.v)}</b></div>`).join('')}
+      ${h.pot?`<div class="b minus"><span>Diskon ${d.dk}%</span><b>− ${rp(h.pot)}</b></div>`:''}
+      ${h.ppn?`<div class="b"><span>PPN 11%</span><b>${rp(h.ppn)}</b></div>`:''}
+      <div class="b tot"><span>Total</span><b>${rp(h.total)}</b></div></div>
+    <div class="rowbox"><span class="k">Setara per bulan</span><span class="v">${rp(h.total/d.bulan)}</span></div>
+    <div class="rowbox"><span class="k">Setara per anggota / bulan</span><span class="v">${rpT(d.kap?Math.round(h.total/d.bulan/d.kap*100)/100:0)}</span></div>
+    <div class="rowbox"><span class="k">Jatuh tempo & link berlaku sampai</span><span class="v">${fd(addD(TODAY,d.tempo))}</span></div>
+    <div style="height:14px"></div>${warn}
+    ${note('info',`Link <b>kolavo.app/bayar/…</b> dibuat saat invoice diterbitkan, lalu dikirim ke <b>${esc(pn.nama)}</b> (${esc(pn.jabatan)}). Big Organization aktif otomatis begitu pembayaran diterima.`)}`;
+}
+PAGES.scrInvoiceBaru={nav:'scrTagihan',parent:()=>({id:'scrTagihan'}),title:'Buat invoice kontrak',sub:'Big Organization · dibayar lewat link',render(p){
+  if(!UI.inv||UI.inv.seed!==JSON.stringify(p)){ const s0=sub(p.alias)||sub('MG Pusat'); UI.inv=invDefault(s0,JSON.stringify(p)); }
+  const d=UI.inv, s=sub(d.alias);
+  return `<div class="grid form-grid"><div class="card panel">
+    ${steps(['Isi invoice','Terbitkan & buat link','Pengurus bayar lewat link'],0)}
+    <h3>Komunitas & penerima</h3><div class="ph-sub" style="margin-bottom:12px">Untuk komunitas di atas 1.000 anggota, yang tidak bisa berlangganan lewat checkout</div>
+    <label class="fld"><span class="l">Komunitas</span><select class="input" data-live="invKom">${subs.filter(x=>subStatus(x)!=='berhenti').map(x=>`<option value="${esc(x.alias)}" ${x.alias===d.alias?'selected':''}>${esc(x.nama)} · ${PAKET[x.paket]} · ${num(x.anggota)} anggota</option>`).join('')}</select></label>
+    <div class="grid two-eq" style="gap:12px">
+      <label class="fld"><span class="l">Ditagihkan kepada</span><select class="input" data-live="invF" data-f="penerima">${s.pengurus.map((o,k)=>`<option value="${k}" ${+d.penerima===k?'selected':''}>${esc(o.nama)} · ${esc(o.jabatan)}</option>`).join('')}</select></label>
+      <label class="fld"><span class="l">Nama lembaga di invoice</span><input class="input" value="${esc(d.lembaga)}" data-live="invF" data-f="lembaga"></label>
+    </div>
+    <label class="fld"><span class="l">NPWP lembaga <span class="cell-sub">opsional, untuk faktur pajak</span></span><input class="input" value="${esc(d.npwp)}" placeholder="Diisi bila lembaga memintanya" data-live="invF" data-f="npwp"></label>
+
+    <h3 style="margin-top:8px">Kontrak Big Organization</h3><div class="ph-sub" style="margin-bottom:12px">Harga hasil negosiasi, bukan kalkulator Advance</div>
+    <div class="grid two-eq" style="gap:12px">
+      <label class="fld"><span class="l">Kapasitas anggota</span><input class="input" type="number" min="1010" step="10" value="${d.kap}" data-live="invNum" data-f="kap"></label>
+      <label class="fld"><span class="l">Peninjau</span><input class="input" type="number" min="1" max="50" value="${d.pen}" data-live="invNum" data-f="pen"></label>
+    </div>
+    <label class="fld"><span class="l">Harga kontrak / bulan <span class="cell-sub" id="invAcuan">${acuanTeks(d)}</span></span><div class="input-pre"><span>Rp</span><input class="input" type="number" min="0" step="1000" value="${d.kontrak}" data-live="invNum" data-f="kontrak"></div></label>
+    <div class="fld"><span class="l">Durasi kontrak</span><div class="opts four">${[3,6,12,24].map(b=>`<button type="button" class="opt${d.bulan===b?' on':''}" data-act="invSet" data-f="bulan" data-v="${b}"><div class="t">${SIKLUS[b]}</div></button>`).join('')}</div></div>
+    <div class="fld"><span class="l">Item tambahan <span class="cell-sub">opsional · mis. pendampingan, migrasi data</span></span>
+      ${d.extra.map((x,k)=>`<div class="line-row"><input class="input" value="${esc(x.t)}" placeholder="Deskripsi" data-live="invExtra" data-i="${k}" data-f="t"><div class="input-pre"><span>Rp</span><input class="input" type="number" min="0" step="1000" value="${x.v}" data-live="invExtra" data-i="${k}" data-f="v"></div><button type="button" class="iconbtn" data-act="invExtraDel" data-i="${k}" aria-label="Hapus item">${ic('x')}</button></div>`).join('')}
+      <button type="button" class="linkbtn" data-act="invExtraAdd">+ Tambah item</button></div>
+    <div class="grid two-eq" style="gap:12px">
+      <label class="fld"><span class="l">Diskon</span><div class="input-pre"><input class="input" type="number" min="0" max="50" value="${d.dk}" data-live="invNum" data-f="dk"><span style="padding:0 13px 0 0">%</span></div></label>
+      <div class="fld"><span class="l">Jatuh tempo</span><div class="opts">${[7,14,30].map(n=>`<button type="button" class="opt${d.tempo===n?' on':''}" data-act="invSet" data-f="tempo" data-v="${n}"><div class="t">${n} hari</div></button>`).join('')}</div></div>
+    </div>
+    <label class="check"><input type="checkbox" data-live="invPpn" ${d.ppn?'checked':''}><span><b>Kenakan PPN 11%</b><br><span class="cell-sub">Hanya bila Kolavo sudah PKP · faktur pajak dikirim terpisah</span></span></label>
+
+    <h3 style="margin-top:14px">Metode di link pembayaran</h3><div class="ph-sub" style="margin-bottom:12px">Yang dicentang muncul di halaman pembayar</div>
+    <div id="invMetode">${metodeHTML(d)}</div>
+    <label class="fld"><span class="l">Catatan untuk pembayar <span class="cell-sub">opsional, tampil di invoice & halaman link</span></span><textarea class="input" style="min-height:70px" data-live="invF" data-f="catatan" placeholder="Mis. sesuai kesepakatan rapat pengurus 2 Des 2026">${esc(d.catatan)}</textarea></label>
+    ${err(d.err)}
+    <div class="actions"><button class="btn ghost" data-act="back">Batal</button><button class="btn" data-act="invSave">${ic('link')}Terbitkan & buat link</button></div>
+  </div><div class="card panel sticky" id="invPrev">${invPrevHTML(d)}</div></div>`;
+}};
+function invRefresh(){ const d=UI.inv; $('#invPrev').innerHTML=invPrevHTML(d); $('#invMetode').innerHTML=metodeHTML(d); $('#invAcuan').textContent=acuanTeks(d); }
+
+/* ----- Halaman pembayar (pratinjau link) ----- */
+function vaNo(i,bank){
+  const pre={BCA:'39358',Mandiri:'89608',BNI:'98808',BRI:'26215'}[bank];
+  const dig=(i.link.kode.replace(/\D/g,'')+'738204').slice(0,6);
+  return (pre+'0'+i.id.slice(4)+dig).slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ');
+}
+function qrSvg(seed){
+  let h=0; for(const c of seed) h=(h*31+c.charCodeAt(0))>>>0;
+  const n=25, fin=(x,y)=>(x<7&&y<7)||(x>=n-7&&y<7)||(x<7&&y>=n-7);
+  let r='';
+  for(let y=0;y<n;y++) for(let x=0;x<n;x++){
+    let on;
+    if(fin(x,y)){ const fx=x<7?x:x-(n-7), fy=y<7?y:y-(n-7); on=fx===0||fx===6||fy===0||fy===6||(fx>=2&&fx<=4&&fy>=2&&fy<=4); }
+    else { h=(h*1103515245+12345)>>>0; on=(h>>>16)%2===0; }
+    if(on) r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  return `<svg class="payer-qr" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-label="Kode QRIS contoh"><g fill="#111">${r}</g></svg>`;
+}
+function payerHTML(i){
+  const s=sub(i.alias), d=UI.by, ls=linkStatus(i), pn=i.penerima||{nama:s.pengurus[0].nama,lembaga:s.nama,email:s.pengurus[0].email};
+  const head=`<div class="payer-h"><div class="payer-logo">Kolavo<b>.</b></div><span class="cell-sub">${i.id}</span></div>`;
+  if(ls==='lunas') return `<div class="payer">${head}<div class="payer-done"><div class="ok-ic">${ic('check')}</div><h3>Pembayaran diterima</h3>
+    <p class="cell-sub" style="margin-top:6px">${rp(i.nominal)} · ${esc(i.bayar.metode)} · ${fd(i.bayar.tgl)}${i.bayar.jam?', '+i.bayar.jam:''}</p>
+    <p class="cell-sub" style="margin-top:12px">${i.aktivasi?`Big Organization untuk <b>${esc(s.nama)}</b> aktif sampai ${fd(i.akhir)}.`:'Terima kasih.'} Kuitansi dikirim ke ${esc(pn.email)}.</p></div></div>`;
+  if(ls!=='aktif') return `<div class="payer">${head}<div class="payer-done"><h3>Link ini sudah tidak berlaku</h3>
+    <p class="cell-sub" style="margin-top:6px">${ls==='kedaluwarsa'?'Masa berlakunya habis '+fd(i.tempo)+'.':'Link ini dinonaktifkan atau diganti link baru oleh tim Kolavo.'} Minta link terbaru ke tim Kolavo.</p></div></div>`;
+  const ringkas=`<div class="cell-sub">Tagihan untuk ${esc(pn.lembaga)}</div><div class="payer-amt">${rp(i.nominal)}</div><div class="cell-sub">Bayar sebelum ${fd(i.tempo)}</div>
+    <details class="payer-sec"><summary>Rincian tagihan</summary><div class="brk" style="margin-top:10px">${invLines(i).map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')}<div class="b tot"><span>Total</span><b>${rp(i.nominal)}</b></div></div>${i.catatan?`<p class="cell-sub" style="margin-top:8px">Catatan: ${esc(i.catatan)}</p>`:''}</details>`;
+  const ganti=`<button type="button" class="linkbtn" data-act="byBack">Ganti metode</button>`;
+  let body;
+  if(!d.m) body=`<div class="payer-sec"><div class="payer-k">Pilih metode pembayaran</div>${i.link.metode.map(m=>`<button type="button" class="opt row" data-act="bySel" data-v="${m}"><span><span class="t" style="display:block">${METODE[m].t}</span><span class="s" style="display:block">${METODE[m].s}</span></span><span class="go">→</span></button>`).join('')}</div>`;
+  else if(d.m==='va') body=`<div class="payer-sec"><div class="payer-k">Virtual Account ${ganti}</div>
+    <div class="opts four" style="margin-bottom:14px">${BANK.map(b=>`<button type="button" class="opt${d.bank===b?' on':''}" data-act="byBank" data-v="${b}"><div class="t">${b}</div></button>`).join('')}</div>
+    <div class="cell-sub" style="margin-bottom:6px">Nomor Virtual Account ${d.bank}</div><div class="va"><span>${vaNo(i,d.bank)}</span><button type="button" class="linkbtn" data-act="byCopy" data-v="Nomor VA">Salin</button></div>
+    <ol><li>Buka m-banking atau ATM ${d.bank}, pilih Transfer › Virtual Account.</li><li>Masukkan nomor di atas. Nama penerima tertera <b>Kolavo · ${esc(pn.lembaga)}</b>.</li><li>Pastikan nominal ${rp(i.nominal)}, lalu konfirmasi. Halaman ini berubah sendiri begitu dana masuk.</li></ol>
+    <button type="button" class="btn full" data-act="byPay" data-v="Virtual Account ${d.bank}">Simulasikan dana masuk</button></div>`;
+  else if(d.m==='kartu') body=`<div class="payer-sec"><div class="payer-k">Kartu kredit/debit ${ganti}</div>
+    <label class="fld"><span class="l">Nomor kartu</span><input class="input" disabled placeholder="Diisi pembayar"></label>
+    <div class="grid two-eq" style="gap:12px"><label class="fld"><span class="l">Berlaku sampai</span><input class="input" disabled placeholder="BB/TT"></label><label class="fld"><span class="l">CVV</span><input class="input" disabled placeholder="•••"></label></div>
+    <div class="cell-sub">Diproses penyedia pembayaran berlisensi. Kolavo tidak menyimpan nomor kartu.</div>
+    <button type="button" class="btn full" data-act="byPay" data-v="Kartu kredit">Simulasikan bayar ${rp(i.nominal)}</button></div>`;
+  else if(d.m==='transfer') body=`<div class="payer-sec"><div class="payer-k">Transfer bank manual ${ganti}</div>
+    <div class="brk"><div class="b"><span>Bank</span><b>BCA</b></div><div class="b"><span>No. rekening</span><b>0000 0000 00 <button type="button" class="linkbtn" data-act="byCopy" data-v="Nomor rekening">Salin</button></b></div><div class="b"><span>Atas nama</span><b>Kolavo</b></div><div class="b"><span>Berita transfer</span><b>${i.id}</b></div><div class="b tot"><span>Nominal tepat</span><b>${rp(i.nominal)}</b></div></div>
+    <div class="cell-sub" style="margin-top:10px">Tim Kolavo mencocokkan mutasi rekening paling lama 1×24 jam kerja. Nomor rekening di prototipe ini hanya contoh.</div>
+    ${i.link.klaim?note('ok',`Laporan transfer terkirim ${fd(i.link.klaim.tgl)}, ${i.link.klaim.jam}. Kami kabari lewat email setelah dicek.`):`<button type="button" class="btn full" data-act="byKlaim">Saya sudah transfer</button>`}</div>`;
+  else body=`<div class="payer-sec"><div class="payer-k">QRIS ${ganti}</div>${qrSvg(i.id+i.link.kode)}
+    <div class="cell-sub" style="text-align:center">Pindai dengan aplikasi bank atau dompet digital · berlaku 15 menit</div>
+    <button type="button" class="btn full" data-act="byPay" data-v="QRIS">Simulasikan pembayaran QRIS</button></div>`;
+  return `<div class="payer">${head}${ringkas}${body}<p class="cell-sub" style="margin-top:22px;text-align:center">Faktur resmi dan kuitansi dikirim ke ${esc(pn.email)}</p></div>`;
+}
+PAGES.scrBayar={nav:'scrTagihan',parent:p=>({id:'scrFaktur',p:{id:p.id}}),title:'Halaman pembayar',sub:p=>p.id,render(p){
+  const i=invById(p.id); if(!i) return notFound('Faktur');
+  if(!UI.by||UI.by.id!==i.id) UI.by={id:i.id,m:null,bank:'BCA'};
+  const pn=i.penerima?i.penerima.nama:sub(i.alias).pengurus[0].nama;
+  return `<div class="demo-bar">${ic('eye')}<div class="grow"><b>Pratinjau.</b> Ini yang dilihat ${esc(pn)} saat membuka link. Tombol bayar hanya menyimulasikan pembayaran.</div>${btn('Kembali ke faktur','scrFaktur',{id:i.id},'back','ghost')}</div>
+    <div class="bframe"><div class="bframe-top"><span class="bframe-dots"><i></i><i></i><i></i></span><div class="bframe-url">https://${esc(payUrl(i))}</div></div>${payerHTML(i)}</div>`;
 }};
 
 /* ----- Top up kredit ----- */
@@ -1501,12 +1728,61 @@ const ACT={
  cancelJadwal:el=>{ const s=sub(el.dataset.a), j=s.jadwal; s.jadwal=null;
    log({kat:'Langganan',aksi:'Membatalkan perubahan terjadwal',target:s.alias,link:{id:'scrKomunitas',p:{alias:s.alias}},ket:jadwalLabel(j),alias:s.alias});
    flash('Perubahan terjadwal dibatalkan. Paket tetap seperti sekarang.'); rerender(); },
+ /* invoice kontrak & link pembayaran */
+ invSet:el=>{ UI.inv[el.dataset.f]=+el.dataset.v; UI.inv.err=''; rerender(); },
+ invExtraAdd:()=>{ UI.inv.extra.push({t:'',v:0}); rerender(); },
+ invExtraDel:el=>{ UI.inv.extra.splice(+el.dataset.i,1); rerender(); },
+ invSave:()=>{
+   const d=UI.inv, s=sub(d.alias), h=invHitung(d), mt=Object.keys(METODE).filter(k=>d.metode[k]&&!(k==='qris'&&h.total>QRIS_MAKS));
+   d.err='';
+   if(d.kap<=1000) d.err='Big Organization untuk kapasitas di atas 1.000 anggota.';
+   else if(d.kap<s.anggota) d.err=`Kapasitas tidak boleh di bawah jumlah anggota saat ini (${num(s.anggota)}).`;
+   else if(!(+d.kontrak>0)) d.err='Isi harga kontrak per bulan.';
+   else if(d.extra.some(x=>+x.v>0&&!x.t.trim())) d.err='Isi deskripsi untuk setiap item tambahan.';
+   else if(!mt.length) d.err='Pilih minimal satu metode pembayaran.';
+   if(d.err) return rerender();
+   const pn=s.pengurus[+d.penerima]||s.pengurus[0];
+   const lines=[[`Kontrak Big Organization · ${num(d.kap)} anggota, ${d.pen} peninjau · ${rp(+d.kontrak)} × ${d.bulan} bulan`,h.kontrak]].concat(d.extra.filter(x=>+x.v>0).map(x=>[x.t.trim(),+x.v]));
+   if(h.pot) lines.push([`Diskon ${d.dk}%`,-h.pot]);
+   if(h.ppn) lines.push(['PPN 11%',h.ppn]);
+   const i=newInvoice({alias:s.alias,jenis:'Langganan',mulai:TODAY,akhir:addD(addM(TODAY,d.bulan),-1),tempo:addD(TODAY,d.tempo),nominal:h.total,
+     rincian:{big:true,n:d.kap,p:d.pen,b:d.bulan,kontrak:+d.kontrak,total:h.kontrak},lines,
+     penerima:{nama:pn.nama,jabatan:pn.jabatan,email:pn.email,lembaga:d.lembaga.trim()||s.nama,npwp:d.npwp.trim()},catatan:d.catatan.trim(),
+     aktivasi:{paket:'Big Org',kap:d.kap,pen:d.pen,bulan:d.bulan,kontrak:+d.kontrak}});
+   newLink(i,mt);
+   log({kat:'Tagihan',aksi:'Menerbitkan invoice kontrak',target:i.id,link:{id:'scrFaktur',p:{id:i.id}},ket:`${s.alias} · ${rp(i.nominal)} · link bayar berlaku sampai ${fd(i.tempo)}`,alias:s.alias});
+   UI.inv=null;
+   flash(`Invoice <b>${i.id}</b> ${rp(i.nominal)} diterbitkan dan link pembayarannya aktif. Kirim ke ${esc(pn.nama)}.`,{id:'scrPengingat',p:{inv:i.id},label:'Kirim link'});
+   go('scrFaktur',{id:i.id},{replace:true}); },
+ linkMake:el=>{ const i=invById(el.dataset.id), s=sub(i.alias), ada=!!i.link; newLink(i,i.link?i.link.metode:null);
+   log({kat:'Tagihan',aksi:ada?'Membuat ulang link pembayaran':'Membuat link pembayaran',target:i.id,link:{id:'scrFaktur',p:{id:i.id}},ket:payUrl(i),alias:s.alias});
+   flash(ada?`Link baru untuk <b>${i.id}</b> aktif. Link lama tidak bisa dipakai lagi.`:`Link pembayaran <b>${i.id}</b> aktif.`,{id:'scrPengingat',p:{inv:i.id},label:'Kirim link'}); rerender(); },
+ linkOff:el=>{ const i=invById(el.dataset.id), s=sub(i.alias); i.link.status='nonaktif';
+   i.riwayat.push({tgl:TODAY,jam:jam(),t:'Link pembayaran dinonaktifkan',s:'Oleh '+ME.nama,kind:'danger'});
+   log({kat:'Tagihan',aksi:'Menonaktifkan link pembayaran',target:i.id,link:{id:'scrFaktur',p:{id:i.id}},ket:payUrl(i),alias:s.alias});
+   flash(`Link pembayaran <b>${i.id}</b> dinonaktifkan. Faktur tetap menunggu pembayaran.`,null,'warn'); rerender(); },
+ linkCopy:el=>{ const i=invById(el.dataset.id); try{ navigator.clipboard.writeText('https://'+payUrl(i)).catch(()=>{}); }catch(e){} toast('Link pembayaran disalin'); },
+ /* halaman pembayar (pratinjau) */
+ bySel:el=>{ UI.by.m=el.dataset.v; rerender(); },
+ byBack:()=>{ UI.by.m=null; rerender(); },
+ byBank:el=>{ UI.by.bank=el.dataset.v; rerender(); },
+ byCopy:el=>toast(el.dataset.v+' disalin'),
+ byPay:el=>{ const i=invById(UI.by.id), s=sub(i.alias), metode=el.dataset.v;
+   i.status='lunas'; i.bayar={tgl:TODAY,jam:jam(),metode,ref:'PG-'+i.link.kode.toUpperCase()};
+   i.riwayat.push({tgl:TODAY,jam:i.bayar.jam,t:'Dibayar lewat link',s:metode+' · terkonfirmasi otomatis',kind:'ok'});
+   const akt=invAktivasi(i);
+   log({kat:'Tagihan',aksi:'Menerima pembayaran lewat link',target:i.id,link:{id:'scrFaktur',p:{id:i.id}},ket:`${rp(i.nominal)} · ${metode}`,alias:s.alias});
+   toast(akt?'Pembayaran diterima · Big Organization aktif':'Pembayaran diterima'); rerender(); },
+ byKlaim:()=>{ const i=invById(UI.by.id), s=sub(i.alias); i.link.klaim={tgl:TODAY,jam:jam()};
+   i.riwayat.push({tgl:TODAY,jam:i.link.klaim.jam,t:'Pengurus melaporkan sudah transfer',s:'Menunggu dicocokkan dengan mutasi rekening',kind:'warn'});
+   log({kat:'Tagihan',aksi:'Menerima laporan transfer',target:i.id,link:{id:'scrFaktur',p:{id:i.id}},ket:`${rp(i.nominal)} · perlu dicek`,alias:s.alias});
+   rerender(); },
  /* faktur */
  payOpen:el=>{ UI.pay={id:el.dataset.id,metode:'QRIS',tgl:TODAY,ref:'',err:''}; rerender(); },
  payClose:()=>{ UI.pay=null; rerender(); },
  paySave:()=>{ const d=UI.pay, i=invById(d.id), s=sub(i.alias), before=subStatus(s);
    if(!d.tgl||d.tgl>TODAY){ d.err='Tanggal bayar tidak valid.'; return rerender(); }
-   i.status='lunas'; i.bayar={tgl:d.tgl,jam:jam(),metode:d.metode,ref:d.ref.trim()||'MANUAL-'+i.id.slice(4),oleh:ME.nama};
+   i.status='lunas'; i.bayar={tgl:d.tgl,jam:jam(),metode:d.metode,ref:d.ref.trim()||'MANUAL-'+i.id.slice(4),oleh:ME.nama}; invAktivasi(i);
    log({kat:'Tagihan',aksi:'Mencatat pembayaran manual',target:i.id,link:{id:'scrFaktur',p:{id:i.id}},ket:`${rp(i.nominal)} · ${d.metode}`,alias:s.alias});
    const after=subStatus(s); flash(`Pembayaran <b>${i.id}</b> ${rp(i.nominal)} dicatat.${before!==after?` Status ${esc(s.alias)}: ${before} → <b>${after}</b>.`:''}`,{id:'scrKomunitas',p:{alias:s.alias},label:'Buka komunitas'});
    UI.pay=null; rerender(); },
@@ -1584,6 +1860,12 @@ const LIVE={
  tgNotify:el=>{ UI.tg.beritahu=el.checked; },
  tgPaham:el=>{ UI.tg.paham=el.checked; $('#tgBtn').disabled=!el.checked; },
  payF:el=>{ UI.pay[el.dataset.f]=el.value; },
+ invKom:el=>{ UI.inv=invDefault(sub(el.value),UI.inv.seed); rerender(); },
+ invF:el=>{ UI.inv[el.dataset.f]=el.value; invRefresh(); },
+ invNum:el=>{ UI.inv[el.dataset.f]=+el.value||0; UI.inv.err=''; invRefresh(); },
+ invExtra:el=>{ const x=UI.inv.extra[+el.dataset.i]; x[el.dataset.f]=el.dataset.f==='v'?(+el.value||0):el.value; invRefresh(); },
+ invPpn:el=>{ UI.inv.ppn=el.checked; invRefresh(); },
+ invMt:el=>{ UI.inv.metode[el.dataset.k]=el.checked; },
  crM:el=>{ UI.crM=el.value; rerender(); },
  rfRef:el=>{ const d=UI.rf; d.ref=el.value; const it=rfItem(d.tipe,d.ref); d.jumlah=it?rfMax(it):0; d.err=''; rerender(); },
  rfAlasan:el=>{ const d=UI.rf; d.alasan=el.value; $('#rfHint').textContent=rfHint(d,rfItem(d.tipe,d.ref)); },
