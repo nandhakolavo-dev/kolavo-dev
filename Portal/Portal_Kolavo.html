@@ -536,7 +536,7 @@ const MONTH_NOW='2026-10';
 
 /* ---------- Harga (sama dengan Redesign/src/50-js-harga.html) ---------- */
 const PPN=0.11;
-/* Faktur Advance (langganan & penyesuaian) selalu kena PPN 11% dari DPP = harga paket setelah diskon. */
+/* Faktur Advance & Big Organization (langganan, kontrak, penyesuaian) selalu kena PPN 11% dari DPP = harga paket setelah diskon. */
 const kenaPpn=dpp=>{ const ppn=Math.round(dpp*PPN); return {dpp,ppn,nominal:dpp+ppn}; };
 function harga(kap,pen,bulan){
   const n=Math.min(1000,Math.max(30,ceil10(kap))), p=Math.max(1,pen|0), b=Math.max(1,bulan|0);
@@ -616,7 +616,7 @@ function perBln(s){ return s.paket==='FREE'?0:rincian(s).netBln; }
 let invoices=[];
 subs.filter(s=>s.paket!=='FREE').forEach(s=>{
   for(let ps=s.mulai; ps<=TODAY && (!s.berakhir || ps<s.berakhir); ps=addM(ps,s.bulan)){
-    const r=rincian(s), paid=s.auto?ps:addD(ps,2), pj=r.big?{nominal:r.total}:kenaPpn(r.total);
+    const r=rincian(s), paid=s.auto?ps:addD(ps,2), pj=kenaPpn(r.total);
     invoices.push({alias:s.alias, jenis:'Langganan', mulai:ps, akhir:addD(addM(ps,s.bulan),-1), terbit:ps, tempo:addD(ps,7),
       ...pj, rincian:r, status:'lunas', bayar:{tgl:paid, metode:s.metode, ref:'PAY-'+ps.replace(/-/g,'').slice(2)+s.alias.replace(/\W/g,'').slice(0,3).toUpperCase()},
       pengingat:[], refunded:0, riwayat:[]});
@@ -1161,7 +1161,7 @@ function invLines(i){
   const r=i.rincian;
   const tax=L=>i.ppn?L.concat([['Subtotal (DPP)',i.dpp,'sub'],['PPN 11%',i.ppn]]):L;
   if(i.jenis==='Penyesuaian') return tax([[`Penyesuaian prorata · ${rp(r.dari)} → ${rp(r.ke)} per bulan × ${r.sisa} hari`,i.dpp??i.nominal]]);
-  if(r.big) return bigLines(r);
+  if(r.big) return tax(bigLines(r));
   const L=[[`Paket Advance · ${num(r.n)} anggota × ${rpT(r.tarif)} × ${r.b} bulan`,r.ba*r.b],[`Peninjau · ${r.p} orang × ${r.b} bulan`,r.bp*r.b]];
   if(r.dk) L.push([`Diskon ${r.dk*100}% · siklus ${SIKLUS[r.b].toLowerCase()}`,-r.potongan]);
   return tax(L);
@@ -1713,7 +1713,7 @@ const ACT={
    if(fresh){
      if(s.paket==='FREE') s.dariFree=TODAY;
      Object.assign(s,baru,{mulai:TODAY,berakhir:null,tangguh:null,jadwal:null,metode:s.metode==='—'?'QRIS':s.metode,auto:false});
-     const r=rincian(s), i=newInvoice({alias:s.alias,jenis:'Langganan',mulai:TODAY,akhir:addD(addM(TODAY,s.bulan),-1),...(r.big?{nominal:r.total}:kenaPpn(r.total)),rincian:r});
+     const r=rincian(s), i=newInvoice({alias:s.alias,jenis:'Langganan',mulai:TODAY,akhir:addD(addM(TODAY,s.bulan),-1),...kenaPpn(r.total),rincian:r});
      log({kat:'Langganan',aksi:'Memulai langganan',target:s.alias,link:{id:'scrKomunitas',p:{alias:s.alias}},ket:`${PAKET[s.paket]} · ${num(s.kap)} anggota · faktur ${i.id} ${rp(i.nominal)}`,alias:s.alias});
      flash(`${PAKET[s.paket]} aktif untuk <b>${esc(s.nama)}</b>. Faktur <b>${i.id}</b> ${rp(i.nominal)} diterbitkan, menunggu pembayaran.`,{id:'scrFaktur',p:{id:i.id},label:'Lihat faktur'});
    } else if(d.kapan==='perpanjangan'){
@@ -1724,7 +1724,7 @@ const ACT={
      const old=perBln(s), r=renewOf(s), sisa=diffD(TODAY,r);
      Object.assign(s,{paket:baru.paket,kap:baru.kap,pen:baru.pen,tarif:baru.tarif??s.tarif});
      const nw=perBln(s), pr=Math.round((nw-old)*sisa/30); let msg=`Paket <b>${esc(s.alias)}</b> diperbarui: ${PAKET[s.paket]} · ${num(s.kap)} anggota · ${s.pen} peninjau (${rp(nw)}/bln).`, link=null;
-     if(pr>0){ const i=newInvoice({alias:s.alias,jenis:'Penyesuaian',mulai:TODAY,akhir:addD(r,-1),...(s.paket==='Big Org'?{nominal:pr}:kenaPpn(pr)),rincian:{adj:true,dari:old,ke:nw,sisa}});
+     if(pr>0){ const i=newInvoice({alias:s.alias,jenis:'Penyesuaian',mulai:TODAY,akhir:addD(r,-1),...kenaPpn(pr),rincian:{adj:true,dari:old,ke:nw,sisa}});
        if(s.auto){ i.status='lunas'; i.bayar={tgl:TODAY,jam:jam(),metode:s.metode,ref:'PAY-'+i.id.slice(4)}; }
        msg+=` Faktur penyesuaian <b>${i.id}</b> ${rp(i.nominal)} ${s.auto?'dibebankan ke '+esc(s.metode):'menunggu pembayaran'}.`; link={id:'scrFaktur',p:{id:i.id},label:'Lihat faktur'}; }
      log({kat:'Langganan',aksi:'Mengubah kapasitas',target:s.alias,link:{id:'scrKomunitas',p:{alias:s.alias}},ket:`${rp(old)} → ${rp(nw)}/bln${pr>0?' · prorata '+rp(pr):''}${d.catatan?' · '+d.catatan:''}`,alias:s.alias});
