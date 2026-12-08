@@ -2026,4 +2026,18 @@ layar). Dikerjakan 4 Des 2026, kecuali MG-5 (kolaborasi → sertifikat, masih ek
   menautnya (`data-ke-tab`). Ikut ditawarkan di daftar fitur pop up langganan.
 - **MG-5 (sertifikat kolaborasi):** belum dikerjakan, perlu eksplorasi.
 - **Production, Nana-5 (8 Des 2026):** Pergantian pengurus dibangun di satriawinarah/kolavo#26 (tab `?tab=serah`, migrasi `037_board_handovers.sql`). Hanya pemegang langganan yang menjadwalkan; job harian menjalankan di tanggalnya (WIB). Pengurus lama menjadi jabatan **Penasihat** (hak dashboard saja) atau anggota biasa. Pemegang yang belum punya jabatan masuk ke jabatan terakhir. Menunggu review Satria. Masih belum di production: PPN (checkout Advance + faktur Big Organization di Portal), MG-1/2 filter kesamaan, MG-3 unduh CSV, MG-4 10 pertanyaan, Nana-1 komunitas lain di kartu peninjau, Nana-4 durasi tidak dikunci.
+- **Production, sisa feedback (8 Des 2026):** semuanya sudah dibuka sebagai PR ke `main` (tidak bertumpuk) dan menunggu review Satria.
+  - satriawinarah/kolavo#27: PPN 11% di checkout Advance, DPP + PPN per pesanan.
+  - satriawinarah/kolavo#28: faktur kontrak Big Organization di Portal (`/internal/faktur`), dengan tautan bayar publik `/bayar/<token>`. Pembayaran lewat transfer bank karena nominalnya melewati batas QRIS. Tim menandai lunas, lalu periode langganan dibuat. Env baru: `PAYMENT_BANK_*`.
+  - satriawinarah/kolavo#29:
+    - MG-3: unduh CSV pendaftar/anggota mengikuti filter jawaban.
+    - MG-4: batas pertanyaan 5 di Esensial dan 10 di Advance; pertanyaan yang sudah tersimpan tetap ada saat turun paket.
+    - Nana-1: baris "Komunitas lain" di kartu peninjau.
+    - Perbaikan dua bug: domisili jatuh ke negara bila kota kosong, dan diri sendiri ikut tampil di Kontribusi & dicari.
+  - satriawinarah/kolavo#30:
+    - MG-1: filter daftar anggota per pertanyaan profil (tanpa pertanyaan tahun dan alasan) dan per topik Kontribusi / Yang dicari.
+    - MG-2: chip "Sama denganku · N" dan baris "Sama: …".
+    - Nana-4: catatan Big Organization dan alasan durasi terkunci.
+  - **Nana-4 sengaja menyimpang dari prototipe:** production hanya punya QRIS, jadi durasi yang melewati Rp2 jt tetap terkunci. Yang ditambahkan hanya penjelasannya.
+  - **Kanal kontak Big Organization belum ada** (landing pun baru memunculkan toast). Keputusannya ditanyakan ke Satria di #30.
 - **Production:** kedua bug diperbaiki di PR satriawinarah/kolavo#25 (4 Des 2026, menunggu review Satria).
