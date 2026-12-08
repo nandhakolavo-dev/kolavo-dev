@@ -2025,4 +2025,5 @@ layar). Dikerjakan 4 Des 2026, kecuali MG-5 (kolaborasi → sertifikat, masih ek
   pemegang langganan, nasib pengurus lama, tanggal, sejarah kepengurusan). Struktur Kepengurusan
   menautnya (`data-ke-tab`). Ikut ditawarkan di daftar fitur pop up langganan.
 - **MG-5 (sertifikat kolaborasi):** belum dikerjakan, perlu eksplorasi.
+- **Production, Nana-5 (8 Des 2026):** Pergantian pengurus dibangun di satriawinarah/kolavo#26 (tab `?tab=serah`, migrasi `037_board_handovers.sql`). Hanya pemegang langganan yang menjadwalkan; job harian menjalankan di tanggalnya (WIB). Pengurus lama menjadi jabatan **Penasihat** (hak dashboard saja) atau anggota biasa. Pemegang yang belum punya jabatan masuk ke jabatan terakhir. Menunggu review Satria. Masih belum di production: PPN (checkout Advance + faktur Big Organization di Portal), MG-1/2 filter kesamaan, MG-3 unduh CSV, MG-4 10 pertanyaan, Nana-1 komunitas lain di kartu peninjau, Nana-4 durasi tidak dikunci.
 - **Production:** kedua bug diperbaiki di PR satriawinarah/kolavo#25 (4 Des 2026, menunggu review Satria).
