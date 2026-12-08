@@ -539,6 +539,34 @@ function harga(kap,pen,bulan){
   const dk=b>=24?.10:b>=6?.05:0, kotor=pb*b;
   return {n,p,b,tarif,ba,bp,pb,dk,potongan:kotor*dk,total:Math.round(kotor*(1-dk)),netBln:kotor*(1-dk)/b};
 }
+/* ---------- Big Organization: komponen anggota & peninjau dipisah ----------
+   Anggota ditagih per orang dengan tarif hasil negosiasi, dibandingkan tarif acuan Advance
+   (tarif di 1.000 anggota) supaya pengurus melihat potongan per anggotanya. Peninjau ikut tarif
+   Advance (Rp15.000 + Rp3.000 tiap tambahan) sebagai baris tersendiri — menambah peninjau tidak
+   mengubah harga per anggota. */
+const ACUAN_TARIF=harga(1000,1,1).tarif;
+const biayaPeninjau=p=>15000+3000*(Math.max(1,p|0)-1);
+const tarifBig=s=>s.tarif!=null?s.tarif:Math.round(ACUAN_TARIF*0.8*100)/100;
+function bigRinci(n,p,tarif,bulan){
+  const t=Math.max(0,+tarif||0), b=Math.max(1,bulan|0);
+  const ba=Math.round(n*t), baAcuan=Math.round(n*ACUAN_TARIF), bp=biayaPeninjau(p), kontrak=ba+bp;
+  const potAng=Math.max(0,ACUAN_TARIF-t);
+  return {big:true,n,p,b,tarif:t,acuan:ACUAN_TARIF,potAng,potPct:potAng/ACUAN_TARIF*100,baAcuan,potBa:Math.max(0,baAcuan-ba),ba,bp,
+    kontrak,total:kontrak*b,netBln:kontrak};
+}
+const pctT=x=>(Math.round(x*10)/10).toLocaleString('id-ID')+'%';
+const penT=p=>p>1?`${rp(15000)} + ${p-1} × ${rp(3000)}`:rp(15000);
+/* baris kontrak untuk invoice / pratinjau. per='bln' → per bulan (tanpa × durasi) */
+function bigLines(r,per){
+  const k=per==='bln'?1:r.b, x=per==='bln'?' / bln':` × ${r.b} bln`;
+  const L=[];
+  if(r.potAng>0){
+    L.push([`Anggota · ${num(r.n)} × ${rpT(r.acuan)} tarif Advance${x}`,r.baAcuan*k]);
+    L.push([`Potongan Big Organization · ${rpT(r.potAng)}/anggota (${pctT(r.potPct)}) × ${num(r.n)}${x}`,-r.potBa*k]);
+  } else L.push([`Anggota · ${num(r.n)} × ${rpT(r.tarif)}${x}`,r.ba*k]);
+  L.push([`Peninjau · ${r.p} orang (${penT(r.p)})${x}`,r.bp*k]);
+  return L;
+}
 const SIKLUS={0:'—',1:'Bulanan',3:'3 bulan',6:'6 bulan',12:'12 bulan',24:'2 tahun'};
 const PAKET={FREE:'Esensial','Advance':'Advance','Big Org':'Big Organization'};
 
@@ -554,7 +582,7 @@ const subs=[
   pengurus:[{nama:'drh. Lina Marlina',jabatan:'Bendahara',email:'lina.marlina@contoh.id',wa:'+62 857-2210-3348'}]},
  {alias:'Fotojogja', nama:'Perkumpulan Fotografer Jogja', paket:'Advance', kap:60, anggota:58, pen:1, bulan:1, mulai:'2026-07-10', metode:'QRIS', auto:false,
   pengurus:[{nama:'Andi Gunawan',jabatan:'Ketua',email:'andi.gunawan@contoh.id',wa:'+62 878-3920-1156'}]},
- {alias:'Forpastara', nama:'Forum Pastara Nusantara', paket:'Big Org', kap:1500, anggota:1240, pen:5, bulan:12, kontrak:198000, mulai:'2025-01-15', metode:'Transfer bank (invoice)', auto:false,
+ {alias:'Forpastara', nama:'Forum Pastara Nusantara', paket:'Big Org', kap:1500, anggota:1240, pen:5, bulan:12, tarif:114, mulai:'2025-01-15', metode:'Transfer bank (invoice)', auto:false,
   pengurus:[{nama:'Yohanes Pattiasina',jabatan:'Sekretaris Jenderal',email:'yohanes.p@contoh.id',wa:'+62 812-4870-2219'},{nama:'Wahyu Santoso',jabatan:'Koordinator Data',email:'wahyu.santoso@contoh.id',wa:'+62 813-1188-5402'}]},
  {alias:'ASDig', nama:'Asosiasi Startup Digital', paket:'Advance', kap:250, anggota:210, pen:2, bulan:6, mulai:'2026-02-28', metode:'Kartu kredit •••• 1180', auto:true, dariFree:'2025-11-03',
   pengurus:[{nama:'Kevin Tanoto',jabatan:'Ketua',email:'kevin.t@contoh.id',wa:'+62 811-9020-6634'}]},
@@ -574,7 +602,7 @@ subs.forEach(s=>{ s.kom=[]; s.tangguh=null; s.jadwal=null; });
 const sub=a=>subs.find(s=>s.alias===a);
 
 function rincian(s){
-  if(s.paket==='Big Org') return {big:true,n:s.kap,p:s.pen,b:s.bulan,kontrak:s.kontrak,total:s.kontrak*s.bulan,netBln:s.kontrak};
+  if(s.paket==='Big Org') return bigRinci(s.kap,s.pen,tarifBig(s),s.bulan);
   return harga(s.kap,s.pen,s.bulan);
 }
 function perBln(s){ return s.paket==='FREE'?0:rincian(s).netBln; }
@@ -610,7 +638,6 @@ const METODE={
  qris:{t:'QRIS',s:'Maks. '+rp(QRIS_MAKS)+' sekali bayar'},
 };
 const BANK=['BCA','Mandiri','BNI','BRI'];
-const ACUAN_TARIF=harga(1000,1,1).tarif;   /* tarif Advance per anggota di 1.000 anggota */
 const kodeLink=()=>Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,6);
 const payUrl=i=>'kolavo.app/bayar/'+i.id+(i.link?'?k='+i.link.kode:'');
 function linkStatus(i){ if(!i.link) return null; if(i.status==='lunas') return 'lunas'; if(i.link.status==='nonaktif') return 'nonaktif'; if(i.tempo<TODAY) return 'kedaluwarsa'; return 'aktif'; }
@@ -632,8 +659,8 @@ function invAktivasi(i){
   return true;
 }
 function invHitung(d){
-  const kontrak=(+d.kontrak||0)*d.bulan, extra=sum(d.extra,x=>+x.v||0), subt=kontrak+extra, pot=Math.round(subt*(+d.dk||0)/100), dpp=subt-pot, ppn=d.ppn?Math.round(dpp*PPN):0;
-  return {kontrak,extra,subt,pot,dpp,ppn,total:dpp+ppn};
+  const g=bigRinci(d.kap,d.pen,d.tarif,d.bulan), kontrak=g.total, extra=sum(d.extra,x=>+x.v||0), subt=kontrak+extra, pot=Math.round(subt*(+d.dk||0)/100), dpp=subt-pot, ppn=d.ppn?Math.round(dpp*PPN):0;
+  return {g,kontrak,extra,subt,pot,dpp,ppn,total:dpp+ppn};
 }
 function newInvoice(o){ const i=Object.assign({id:'INV-'+(1001+invoices.length), pengingat:[], refunded:0, riwayat:[], bayar:null, status:'pending', terbit:TODAY, tempo:addD(TODAY,7)},o); invoices.push(i); return i; }
 
@@ -892,7 +919,7 @@ PAGES.scrLangganan={title:'Langganan',sub:'Paket, kapasitas & status setiap komu
 function breakdownHTML(s){
   if(s.paket==='FREE') return `<div class="brk"><div class="b"><span>Paket Esensial</span><b>FREE</b></div><div class="b"><span>Batas anggota</span><b>20</b></div><div class="b tot"><span>Peninjau</span><b>1</b></div></div>`;
   const r=rincian(s);
-  if(r.big) return `<div class="brk"><div class="b"><span>Kontrak Big Organization</span><b>${rp(r.kontrak)} / bln</b></div><div class="b"><span>Kapasitas · peninjau</span><b>${num(r.n)} · ${r.p}</b></div><div class="b tot"><span>Ditagih per ${SIKLUS[r.b].toLowerCase()}</span><b>${rp(r.total)}</b></div></div>`;
+  if(r.big) return `<div class="brk">${bigLines(r,'bln').map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')}<div class="b"><span>Harga per anggota / bulan</span><b>${rpT(r.tarif)}</b></div><div class="b"><span>Kontrak per bulan</span><b>${rp(r.kontrak)}</b></div><div class="b tot"><span>Ditagih per ${SIKLUS[r.b].toLowerCase()}</span><b>${rp(r.total)}</b></div></div>`;
   return `<div class="brk">
     <div class="b"><span>${num(r.n)} anggota × ${rpT(r.tarif)}</span><b>${rp(r.ba)}</b></div>
     <div class="b"><span>Peninjau · ${r.p} orang</span><b>${rp(r.bp)}</b></div>
@@ -901,7 +928,7 @@ function breakdownHTML(s){
     <div class="b"><span>Tarif efektif per bulan</span><b>${rp(r.netBln)}</b></div>
     <div class="b tot"><span>Ditagih per ${SIKLUS[r.b].toLowerCase()}</span><b>${rp(r.total)}</b></div></div>`;
 }
-const jadwalLabel=j=>j.paket==='FREE'?'turun ke Esensial (FREE)':`${PAKET[j.paket]} · ${num(j.kap)} anggota · ${j.pen} peninjau · ${SIKLUS[j.bulan].toLowerCase()}${j.paket==='Big Org'?' · '+rp(j.kontrak)+'/bln':''}`;
+const jadwalLabel=j=>j.paket==='FREE'?'turun ke Esensial (FREE)':`${PAKET[j.paket]} · ${num(j.kap)} anggota · ${j.pen} peninjau · ${SIKLUS[j.bulan].toLowerCase()}${j.paket==='Big Org'?' · '+rpT(j.tarif)+'/anggota':''}`;
 PAGES.scrKomunitas={nav:'scrLangganan',parent:()=>({id:'scrLangganan'}),title:p=>sub(p.alias)?.nama||'Komunitas',crumb:p=>p.alias,sub:'Detail langganan',render(p){
   const s=sub(p.alias); if(!s) return notFound('Komunitas');
   const st=subStatus(s), paid=s.paket!=='FREE', invs=subInv(s).slice().reverse(), renew=renewOf(s);
@@ -960,7 +987,7 @@ PAGES.scrKomunitas={nav:'scrLangganan',parent:()=>({id:'scrLangganan'}),title:p=
 
 /* ----- Ubah paket & kapasitas ----- */
 const isFresh=s=>s.paket==='FREE'||subStatus(s)==='berhenti';
-function draftPerBln(d){ return d.paket==='FREE'?0:d.paket==='Big Org'?d.kontrak:harga(d.kap,d.pen,d.bulan).netBln; }
+function draftPerBln(d){ return d.paket==='FREE'?0:d.paket==='Big Org'?bigRinci(d.kap,d.pen,d.tarif,1).netBln:harga(d.kap,d.pen,d.bulan).netBln; }
 function kapNormalize(d,s){
   const fresh=isFresh(s);
   if(d.paket==='Big Org') d.bulan=12;
@@ -989,10 +1016,11 @@ function kapPrevHTML(d,s){
   let rows='';
   if(d.paket==='Advance'){ const h=harga(d.kap,d.pen,d.bulan);
     rows=`<div class="b"><span>${num(h.n)} anggota × ${rpT(h.tarif)}</span><b>${rp(h.ba)}</b></div><div class="b"><span>Peninjau · ${h.p} orang</span><b>${rp(h.bp)}</b></div>${h.dk?`<div class="b minus"><span>Diskon ${h.dk*100}% · ${SIKLUS[h.b].toLowerCase()}</span><b>− ${rp(h.pb*h.dk)}/bln</b></div>`:''}<div class="b tot"><span>Ditagih per ${SIKLUS[h.b].toLowerCase()}</span><b>${rp(h.total)}</b></div>`;
-  } else if(d.paket==='Big Org') rows=`<div class="b"><span>Kontrak per bulan</span><b>${rp(d.kontrak)}</b></div><div class="b tot"><span>Ditagih per 12 bulan</span><b>${rp(d.kontrak*12)}</b></div>`;
+  } else if(d.paket==='Big Org'){ const g=bigRinci(d.kap,d.pen,d.tarif,12);
+    rows=bigLines(g,'bln').map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')+`<div class="b"><span>Kontrak per bulan</span><b>${rp(g.kontrak)}</b></div><div class="b tot"><span>Ditagih per 12 bulan</span><b>${rp(g.total)}</b></div>`; }
   else rows=`<div class="b tot"><span>Esensial</span><b>FREE</b></div>`;
   let eff;
-  if(fresh) eff=d.paket==='FREE'?note('muted','Pilih Advance atau Big Organization untuk memulai langganan.'):note('info',`Faktur pertama <b>${rp(d.paket==='Big Org'?d.kontrak*12:harga(d.kap,d.pen,d.bulan).total)}</b> untuk ${fd(TODAY)} – ${fd(addD(addM(TODAY,d.bulan),-1))}, jatuh tempo ${fd(addD(TODAY,7))}.`);
+  if(fresh) eff=d.paket==='FREE'?note('muted','Pilih Advance atau Big Organization untuk memulai langganan.'):note('info',`Faktur pertama <b>${rp(d.paket==='Big Org'?bigRinci(d.kap,d.pen,d.tarif,12).total:harga(d.kap,d.pen,d.bulan).total)}</b> untuk ${fd(TODAY)} – ${fd(addD(addM(TODAY,d.bulan),-1))}, jatuh tempo ${fd(addD(TODAY,7))}.`);
   else if(d.kapan==='sekarang'){ const sisa=diffD(TODAY,r), pr=Math.round((nw-cur)*sisa/30);
     eff=note('info',`Tagihan penyesuaian prorata <b>${rp(Math.max(pr,0))}</b> (${sisa} hari sampai ${fd(r)}). ${s.auto?'Dibebankan otomatis ke '+esc(s.metode)+'.':'Menunggu pembayaran pengurus.'}`); }
   else eff=note('info',`Berlaku <b>${fd(r)}</b>. Tarif sekarang tetap sampai tanggal itu.`);
@@ -1005,14 +1033,14 @@ function kapPrevHTML(d,s){
 PAGES.scrKapasitas={nav:'scrLangganan',parent:p=>({id:'scrKomunitas',p:{alias:p.alias}}),title:p=>isFresh(sub(p.alias))?'Mulai langganan':'Ubah paket & kapasitas',sub:p=>sub(p.alias)?.nama,render(p){
   const s=sub(p.alias); if(!s) return notFound('Komunitas');
   if(!UI.kap||UI.kap.seed!==JSON.stringify(p)) UI.kap={seed:JSON.stringify(p),alias:s.alias,paket:p.paket||s.paket,kap:s.paket==='FREE'||isFresh(s)?Math.max(30,ceil10(s.anggota*1.2)):s.kap,
-    pen:s.pen,bulan:s.bulan||1,kontrak:s.kontrak||200000,kapan:'sekarang',catatan:'',err:''};
+    pen:s.pen,bulan:s.bulan||1,tarif:tarifBig(s),kapan:'sekarang',catatan:'',err:''};
   const d=UI.kap; kapNormalize(d,s);
   const pk=[['FREE','Esensial','FREE · 20 anggota, 1 peninjau',s.anggota>20],['Advance','Advance','Rp199/anggota/bln · 30–1.000',false],['Big Org','Big Organization','> 1.000 anggota · harga kontrak',false]];
   let fields='';
   if(d.paket==='Advance') fields=`<label class="fld"><span class="l">Kapasitas anggota <b id="kapV">${num(Math.min(1000,Math.max(30,ceil10(d.kap))))}</b></span>
       <input type="range" min="30" max="1000" step="10" value="${Math.min(1000,Math.max(30,ceil10(d.kap)))}" data-live="kapRange"><div class="cell-sub">Anggota saat ini ${num(s.anggota)} · ditagih per kelipatan 10</div></label>`;
   if(d.paket==='Big Org') fields=`<div class="grid two-eq" style="gap:12px"><label class="fld"><span class="l">Kapasitas anggota</span><input class="input" type="number" min="1010" step="10" value="${d.kap}" data-live="kapNum" data-f="kap"></label>
-      <label class="fld"><span class="l">Harga kontrak / bulan</span><div class="input-pre"><span>Rp</span><input class="input" type="number" min="0" step="1000" value="${d.kontrak}" data-live="kapNum" data-f="kontrak"></div></label></div>`+
+      <label class="fld"><span class="l">Harga per anggota / bulan <span class="cell-sub">tarif Advance ${rpT(ACUAN_TARIF)}</span></span><div class="input-pre"><span>Rp</span><input class="input" type="number" min="0" step="0.01" value="${d.tarif}" data-live="kapNum" data-f="tarif"></div></label></div>`+
       note('info','Big Organization dibayar lewat <b>invoice kontrak</b>: tim membuat invoice, pengurus membayar lewat link, paket aktif otomatis setelah lunas.',btn('Buat invoice kontrak','scrInvoiceBaru',{alias:s.alias},'doc'));
   if(d.paket!=='FREE') fields+=`<div class="fld"><span class="l">Peninjau</span><div class="stepper"><button data-act="kapPen" data-d="-1" aria-label="Kurangi">−</button><span>${d.pen}</span><button data-act="kapPen" data-d="1" aria-label="Tambah">+</button></div><div class="cell-sub" style="margin-top:6px">Rp15.000 untuk yang pertama, +Rp3.000 tiap tambahan</div></div>`;
   return `<div class="grid form-grid"><div class="card panel">
@@ -1127,7 +1155,7 @@ function invLines(i){
   if(i.lines) return i.lines;
   const r=i.rincian;
   if(i.jenis==='Penyesuaian') return [[`Penyesuaian prorata · ${rp(r.dari)} → ${rp(r.ke)} per bulan × ${r.sisa} hari`,i.nominal]];
-  if(r.big) return [[`Kontrak Big Organization · ${num(r.n)} anggota, ${r.p} peninjau · ${rp(r.kontrak)} × ${r.b} bulan`,r.total]];
+  if(r.big) return bigLines(r);
   const L=[[`Paket Advance · ${num(r.n)} anggota × ${rpT(r.tarif)} × ${r.b} bulan`,r.ba*r.b],[`Peninjau · ${r.p} orang × ${r.b} bulan`,r.bp*r.b]];
   if(r.dk) L.push([`Diskon ${r.dk*100}% · siklus ${SIKLUS[r.b].toLowerCase()}`,-r.potongan]);
   return L;
@@ -1195,10 +1223,11 @@ function linkPanel(i){
 /* ----- Buat invoice kontrak ----- */
 function invDefault(s,seed){
   const kap=Math.max(1100,s.target||ceil10(s.anggota*1.2));
-  return {seed,alias:s.alias,penerima:0,lembaga:s.nama,npwp:'',kap,pen:Math.max(3,s.pen),kontrak:Math.round(kap*ACUAN_TARIF*0.8/1000)*1000,
+  return {seed,alias:s.alias,penerima:0,lembaga:s.nama,npwp:'',kap,pen:Math.max(3,s.pen),tarif:tarifBig(s),
     bulan:12,extra:[],dk:0,ppn:false,tempo:14,metode:{va:true,kartu:true,transfer:true,qris:true},catatan:'',err:''};
 }
-const acuanTeks=d=>`acuan tarif Advance ${rpT(ACUAN_TARIF)}/anggota = ${rp(d.kap*ACUAN_TARIF)}/bln`;
+const acuanTeks=d=>{ const g=bigRinci(d.kap,d.pen,d.tarif,1);
+  return g.potAng>0?`tarif Advance ${rpT(ACUAN_TARIF)} · potongan ${rpT(g.potAng)}/anggota (${pctT(g.potPct)})`:`tarif Advance ${rpT(ACUAN_TARIF)} · tanpa potongan`; };
 function metodeHTML(d){
   const tot=invHitung(d).total;
   return Object.entries(METODE).map(([k,m])=>{ const off=k==='qris'&&tot>QRIS_MAKS;
@@ -1209,13 +1238,14 @@ function invPrevHTML(d){
   const warn=d.kap<=1000?note('warn','Big Organization untuk kapasitas di atas 1.000 anggota. Di bawahnya, pengurus berlangganan Advance sendiri.'):d.kap<s.anggota?note('danger',`Kapasitas di bawah jumlah anggota saat ini (${num(s.anggota)}).`):'';
   return `<h3>Ringkasan invoice</h3><div class="ph-sub" style="margin-bottom:12px">${esc(d.lembaga||s.nama)} · ${paketTag(s.paket)} → ${paketTag('Big Org')}</div>
     <div class="brk" style="margin-bottom:14px">
-      <div class="b"><span>Kontrak · ${num(d.kap)} anggota, ${d.pen} peninjau · ${rp(+d.kontrak||0)} × ${d.bulan} bln</span><b>${rp(h.kontrak)}</b></div>
+      ${bigLines(h.g).map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')}
       ${d.extra.filter(x=>+x.v>0).map(x=>`<div class="b"><span>${esc(x.t||'Item tambahan')}</span><b>${rp(+x.v)}</b></div>`).join('')}
       ${h.pot?`<div class="b minus"><span>Diskon ${d.dk}%</span><b>− ${rp(h.pot)}</b></div>`:''}
       ${h.ppn?`<div class="b"><span>PPN 11%</span><b>${rp(h.ppn)}</b></div>`:''}
       <div class="b tot"><span>Total</span><b>${rp(h.total)}</b></div></div>
     <div class="rowbox"><span class="k">Setara per bulan</span><span class="v">${rp(h.total/d.bulan)}</span></div>
-    <div class="rowbox"><span class="k">Setara per anggota / bulan</span><span class="v">${rpT(d.kap?Math.round(h.total/d.bulan/d.kap*100)/100:0)}</span></div>
+    <div class="rowbox"><span class="k">Harga per anggota / bulan</span><span class="v">${rpT(h.g.tarif)}${h.g.potAng>0?` <span class="cell-sub">hemat ${rpT(h.g.potAng)} dari tarif Advance</span>`:''}</span></div>
+    <div class="rowbox"><span class="k">Peninjau per bulan</span><span class="v">${rp(h.g.bp)} <span class="cell-sub">${h.g.p} orang, terpisah dari harga anggota</span></span></div>
     <div class="rowbox"><span class="k">Jatuh tempo & link berlaku sampai</span><span class="v">${fd(addD(TODAY,d.tempo))}</span></div>
     <div style="height:14px"></div>${warn}
     ${note('info',`Link <b>kolavo.app/bayar/…</b> dibuat saat invoice diterbitkan, lalu dikirim ke <b>${esc(pn.nama)}</b> (${esc(pn.jabatan)}). Big Organization aktif otomatis begitu pembayaran diterima.`)}`;
@@ -1238,7 +1268,7 @@ PAGES.scrInvoiceBaru={nav:'scrTagihan',parent:()=>({id:'scrTagihan'}),title:'Bua
       <label class="fld"><span class="l">Kapasitas anggota</span><input class="input" type="number" min="1010" step="10" value="${d.kap}" data-live="invNum" data-f="kap"></label>
       <label class="fld"><span class="l">Peninjau</span><input class="input" type="number" min="1" max="50" value="${d.pen}" data-live="invNum" data-f="pen"></label>
     </div>
-    <label class="fld"><span class="l">Harga kontrak / bulan <span class="cell-sub" id="invAcuan">${acuanTeks(d)}</span></span><div class="input-pre"><span>Rp</span><input class="input" type="number" min="0" step="1000" value="${d.kontrak}" data-live="invNum" data-f="kontrak"></div></label>
+    <label class="fld"><span class="l">Harga per anggota / bulan <span class="cell-sub" id="invAcuan">${acuanTeks(d)}</span></span><div class="input-pre"><span>Rp</span><input class="input" type="number" min="0" step="0.01" value="${d.tarif}" data-live="invNum" data-f="tarif"></div><div class="cell-sub" style="margin-top:6px">Peninjau ditagih terpisah dengan tarif Advance (${rp(15000)} + ${rp(3000)} tiap tambahan), jadi menambah peninjau tidak mengubah harga per anggota.</div></label>
     <div class="fld"><span class="l">Durasi kontrak</span><div class="opts four">${[3,6,12,24].map(b=>`<button type="button" class="opt${d.bulan===b?' on':''}" data-act="invSet" data-f="bulan" data-v="${b}"><div class="t">${SIKLUS[b]}</div></button>`).join('')}</div></div>
     <div class="fld"><span class="l">Item tambahan <span class="cell-sub">opsional · mis. pendampingan, migrasi data</span></span>
       ${d.extra.map((x,k)=>`<div class="line-row"><input class="input" value="${esc(x.t)}" placeholder="Deskripsi" data-live="invExtra" data-i="${k}" data-f="t"><div class="input-pre"><span>Rp</span><input class="input" type="number" min="0" step="1000" value="${x.v}" data-live="invExtra" data-i="${k}" data-f="v"></div><button type="button" class="iconbtn" data-act="invExtraDel" data-i="${k}" aria-label="Hapus item">${ic('x')}</button></div>`).join('')}
@@ -1667,13 +1697,13 @@ const ACT={
    const d=UI.kap, s=sub(d.alias), fresh=isFresh(s); kapNormalize(d,s);
    if(d.paket==='Advance' && d.kap<s.anggota) d.err=`Kapasitas tidak boleh di bawah jumlah anggota saat ini (${num(s.anggota)}).`;
    else if(d.paket==='Big Org' && d.kap<=1000) d.err='Big Organization untuk kapasitas di atas 1.000 anggota.';
-   else if(d.paket==='Big Org' && !(d.kontrak>0)) d.err='Isi harga kontrak per bulan.';
+   else if(d.paket==='Big Org' && !(d.tarif>0)) d.err='Isi harga per anggota per bulan.';
    else if(d.paket==='FREE' && s.anggota>20) d.err='Anggota melebihi batas Esensial (20).';
    else if(fresh && d.paket==='FREE') d.err='Pilih paket berbayar untuk memulai langganan.';
-   else if(!fresh && d.paket===s.paket && d.kap===s.kap && d.pen===s.pen && d.bulan===s.bulan && (d.paket!=='Big Org'||d.kontrak===s.kontrak)) d.err='Belum ada perubahan.';
+   else if(!fresh && d.paket===s.paket && d.kap===s.kap && d.pen===s.pen && d.bulan===s.bulan && (d.paket!=='Big Org'||d.tarif===tarifBig(s))) d.err='Belum ada perubahan.';
    if(d.err) return rerender();
    if(d.paket==='Advance') d.kap=Math.min(1000,Math.max(30,ceil10(d.kap)));
-   const baru={paket:d.paket,kap:d.kap,pen:d.pen,bulan:d.paket==='FREE'?0:d.bulan,kontrak:d.paket==='Big Org'?d.kontrak:undefined};
+   const baru={paket:d.paket,kap:d.kap,pen:d.pen,bulan:d.paket==='FREE'?0:d.bulan,tarif:d.paket==='Big Org'?d.tarif:undefined};
    if(fresh){
      if(s.paket==='FREE') s.dariFree=TODAY;
      Object.assign(s,baru,{mulai:TODAY,berakhir:null,tangguh:null,jadwal:null,metode:s.metode==='—'?'QRIS':s.metode,auto:false});
@@ -1686,7 +1716,7 @@ const ACT={
      flash(`Perubahan dijadwalkan berlaku <b>${fd(s.jadwal.berlaku)}</b>: ${jadwalLabel(s.jadwal)}.`);
    } else {
      const old=perBln(s), r=renewOf(s), sisa=diffD(TODAY,r);
-     Object.assign(s,{paket:baru.paket,kap:baru.kap,pen:baru.pen,kontrak:baru.kontrak??s.kontrak});
+     Object.assign(s,{paket:baru.paket,kap:baru.kap,pen:baru.pen,tarif:baru.tarif??s.tarif});
      const nw=perBln(s), pr=Math.round((nw-old)*sisa/30); let msg=`Paket <b>${esc(s.alias)}</b> diperbarui: ${PAKET[s.paket]} · ${num(s.kap)} anggota · ${s.pen} peninjau (${rp(nw)}/bln).`, link=null;
      if(pr>0){ const i=newInvoice({alias:s.alias,jenis:'Penyesuaian',mulai:TODAY,akhir:addD(r,-1),nominal:pr,rincian:{adj:true,dari:old,ke:nw,sisa}});
        if(s.auto){ i.status='lunas'; i.bayar={tgl:TODAY,jam:jam(),metode:s.metode,ref:'PAY-'+i.id.slice(4)}; }
@@ -1737,18 +1767,18 @@ const ACT={
    d.err='';
    if(d.kap<=1000) d.err='Big Organization untuk kapasitas di atas 1.000 anggota.';
    else if(d.kap<s.anggota) d.err=`Kapasitas tidak boleh di bawah jumlah anggota saat ini (${num(s.anggota)}).`;
-   else if(!(+d.kontrak>0)) d.err='Isi harga kontrak per bulan.';
+   else if(!(+d.tarif>0)) d.err='Isi harga per anggota per bulan.';
    else if(d.extra.some(x=>+x.v>0&&!x.t.trim())) d.err='Isi deskripsi untuk setiap item tambahan.';
    else if(!mt.length) d.err='Pilih minimal satu metode pembayaran.';
    if(d.err) return rerender();
    const pn=s.pengurus[+d.penerima]||s.pengurus[0];
-   const lines=[[`Kontrak Big Organization · ${num(d.kap)} anggota, ${d.pen} peninjau · ${rp(+d.kontrak)} × ${d.bulan} bulan`,h.kontrak]].concat(d.extra.filter(x=>+x.v>0).map(x=>[x.t.trim(),+x.v]));
+   const lines=bigLines(h.g).concat(d.extra.filter(x=>+x.v>0).map(x=>[x.t.trim(),+x.v]));
    if(h.pot) lines.push([`Diskon ${d.dk}%`,-h.pot]);
    if(h.ppn) lines.push(['PPN 11%',h.ppn]);
    const i=newInvoice({alias:s.alias,jenis:'Langganan',mulai:TODAY,akhir:addD(addM(TODAY,d.bulan),-1),tempo:addD(TODAY,d.tempo),nominal:h.total,
-     rincian:{big:true,n:d.kap,p:d.pen,b:d.bulan,kontrak:+d.kontrak,total:h.kontrak},lines,
+     rincian:h.g,lines,
      penerima:{nama:pn.nama,jabatan:pn.jabatan,email:pn.email,lembaga:d.lembaga.trim()||s.nama,npwp:d.npwp.trim()},catatan:d.catatan.trim(),
-     aktivasi:{paket:'Big Org',kap:d.kap,pen:d.pen,bulan:d.bulan,kontrak:+d.kontrak}});
+     aktivasi:{paket:'Big Org',kap:d.kap,pen:d.pen,bulan:d.bulan,tarif:+d.tarif}});
    newLink(i,mt);
    log({kat:'Tagihan',aksi:'Menerbitkan invoice kontrak',target:i.id,link:{id:'scrFaktur',p:{id:i.id}},ket:`${s.alias} · ${rp(i.nominal)} · link bayar berlaku sampai ${fd(i.tempo)}`,alias:s.alias});
    UI.inv=null;
