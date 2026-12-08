@@ -1246,7 +1246,7 @@ function invPrevHTML(d){
       ${h.ppn?`<div class="b sub"><span>Subtotal (DPP)</span><b>${rp(h.dpp)}</b></div><div class="b"><span>PPN 11%</span><b>${rp(h.ppn)}</b></div>`:''}
       <div class="b tot"><span>Total</span><b>${rp(h.total)}</b></div></div>
     <div class="rowbox"><span class="k">Setara per bulan</span><span class="v">${rp(h.total/d.bulan)}</span></div>
-    <div class="rowbox"><span class="k">Harga per anggota / bulan</span><span class="v">${rpT(h.g.tarif)}${h.g.potAng>0?` <span class="cell-sub">hemat ${rpT(h.g.potAng)} dari tarif Advance</span>`:''}</span></div>
+    <div class="rowbox"><span class="k">Harga per anggota / bulan${h.g.potAng>0?`<br><span class="cell-sub">hemat ${rpT(h.g.potAng)} dari tarif Advance</span>`:''}</span><span class="v">${rpT(h.g.tarif)}</span></div>
     <div class="rowbox"><span class="k">Peninjau per bulan</span><span class="v">${rp(h.g.bp)}</span></div>
     <div class="rowbox"><span class="k">Jatuh tempo & link berlaku sampai</span><span class="v">${fd(addD(TODAY,d.tempo))}</span></div>
     <div style="height:14px"></div>${warn}
