@@ -1067,11 +1067,12 @@ const REM_TPL={
  tempo:{t:'Jatuh tempo',s:'Hari ini / besok'},
  terlambat:{t:'Terlambat',s:'Tegas & sopan'},
 };
+const nomTeks=i=>rp(i.nominal)+(i.ppn?` (termasuk PPN 11% ${rp(i.ppn)} dari DPP ${rp(i.dpp)})`:'');
 function remBody(tpl,i,s,nm){
   const head=`Halo ${nm},\n\n`, pay=`\n\nBayar lewat tautan berikut: https://${payUrl(i)}\n\nSalam,\nTim Kolavo`;
-  if(tpl==='terlambat') return head+`Tagihan Kolavo ${i.id} untuk ${s.nama} sebesar ${rp(i.nominal)} (periode ${perLabel(i)}) sudah lewat ${diffD(i.tempo,TODAY)} hari dari jatuh tempo ${fd(i.tempo)}. Agar fitur Advance tetap berjalan untuk anggota, mohon selesaikan pembayaran paling lambat ${fd(addD(TODAY,7))}.`+pay;
-  if(tpl==='tempo') return head+`Tagihan Kolavo ${i.id} untuk ${s.nama} sebesar ${rp(i.nominal)} jatuh tempo pada ${fd(i.tempo)}.`+pay;
-  return head+`Terima kasih sudah memakai Kolavo untuk ${s.nama}. Kami mengingatkan tagihan ${i.id} sebesar ${rp(i.nominal)} untuk periode ${perLabel(i)}, jatuh tempo ${fd(i.tempo)}.`+pay;
+  if(tpl==='terlambat') return head+`Tagihan Kolavo ${i.id} untuk ${s.nama} periode ${perLabel(i)} sebesar ${nomTeks(i)} sudah lewat ${diffD(i.tempo,TODAY)} hari dari jatuh tempo ${fd(i.tempo)}. Agar fitur Advance tetap berjalan untuk anggota, mohon selesaikan pembayaran paling lambat ${fd(addD(TODAY,7))}.`+pay;
+  if(tpl==='tempo') return head+`Tagihan Kolavo ${i.id} untuk ${s.nama} sebesar ${nomTeks(i)} jatuh tempo pada ${fd(i.tempo)}.`+pay;
+  return head+`Terima kasih sudah memakai Kolavo untuk ${s.nama}. Kami mengingatkan tagihan ${i.id} sebesar ${nomTeks(i)} untuk periode ${perLabel(i)}, jatuh tempo ${fd(i.tempo)}.`+pay;
 }
 PAGES.scrPengingat={nav:'scrTagihan',parent:p=>({id:'scrFaktur',p:{id:p.inv}}),title:'Kirim pengingat tagihan',sub:p=>p.inv,render(p){
   const i=invById(p.inv); if(!i) return notFound('Faktur'); const s=sub(i.alias);
