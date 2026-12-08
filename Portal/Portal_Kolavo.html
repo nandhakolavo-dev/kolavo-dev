@@ -540,8 +540,6 @@ const MONTH_NOW='2026-10';
 const PPN=0.11;
 /* Faktur Advance & Big Organization (langganan, kontrak, penyesuaian) selalu kena PPN 11% dari DPP = harga paket setelah diskon. */
 const kenaPpn=dpp=>{ const ppn=Math.round(dpp*PPN); return {dpp,ppn,nominal:dpp+ppn}; };
-/* baris .brk: Subtotal (DPP) → PPN 11% → total ditagih (termasuk PPN) */
-const ppnBrk=(dpp,label)=>{ const t=kenaPpn(dpp); return `<div class="b sub"><span>Subtotal (DPP)</span><b>${rp(t.dpp)}</b></div><div class="b"><span>PPN 11%</span><b>${rp(t.ppn)}</b></div><div class="b tot"><span>${label}</span><b>${rp(t.nominal)}</b></div>`; };
 function harga(kap,pen,bulan){
   const n=Math.min(1000,Math.max(30,ceil10(kap))), p=Math.max(1,pen|0), b=Math.max(1,bulan|0);
   const tarif=199-((n-30)/10*0.13), ba=n*tarif, bp=15000+3000*(p-1), pb=ba+bp;
@@ -932,21 +930,21 @@ PAGES.scrLangganan={title:'Langganan',sub:'Paket, kapasitas & status setiap komu
 function breakdownHTML(s){
   if(s.paket==='FREE') return `<div class="brk"><div class="b"><span>Paket Esensial</span><b>FREE</b></div><div class="b"><span>Batas anggota</span><b>20</b></div><div class="b tot"><span>Peninjau</span><b>1</b></div></div>`;
   const r=rincian(s);
-  if(r.big) return `<div class="brk">${bigLines(r,'bln').map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')}<div class="b"><span>Harga per anggota / bulan</span><b>${rpT(r.tarif)}</b></div><div class="b"><span>Kontrak per bulan</span><b>${rp(r.kontrak)}</b></div>${ppnBrk(r.total,'Ditagih per '+SIKLUS[r.b].toLowerCase()+' (termasuk PPN)')}</div>`;
+  if(r.big) return `<div class="brk">${bigLines(r,'bln').map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')}<div class="b"><span>Harga per anggota / bulan</span><b>${rpT(r.tarif)}</b></div><div class="b"><span>Kontrak per bulan</span><b>${rp(r.kontrak)}</b></div><div class="b tot"><span>Ditagih per ${SIKLUS[r.b].toLowerCase()}</span><b>${rp(r.total)}</b></div></div>`;
   return `<div class="brk">
     <div class="b"><span>${num(r.n)} anggota × ${rpT(r.tarif)}</span><b>${rp(r.ba)}</b></div>
     <div class="b"><span>Peninjau · ${r.p} orang</span><b>${rp(r.bp)}</b></div>
     <div class="b"><span>Subtotal per bulan</span><b>${rp(r.pb)}</b></div>
     ${r.dk?`<div class="b minus"><span>Diskon ${r.dk*100}% · ${SIKLUS[r.b].toLowerCase()}</span><b>− ${rp(r.pb*r.dk)}</b></div>`:''}
     <div class="b"><span>Tarif efektif per bulan</span><b>${rp(r.netBln)}</b></div>
-    ${ppnBrk(r.total,'Ditagih per '+SIKLUS[r.b].toLowerCase()+' (termasuk PPN)')}</div>`;
+    <div class="b tot"><span>Ditagih per ${SIKLUS[r.b].toLowerCase()}</span><b>${rp(r.total)}</b></div></div>`;
 }
 const jadwalLabel=j=>j.paket==='FREE'?'turun ke Esensial (FREE)':`${PAKET[j.paket]} · ${num(j.kap)} anggota · ${j.pen} peninjau · ${SIKLUS[j.bulan].toLowerCase()}${j.paket==='Big Org'?' · '+rpT(j.tarif)+'/anggota':''}`;
 PAGES.scrKomunitas={nav:'scrLangganan',parent:()=>({id:'scrLangganan'}),title:p=>sub(p.alias)?.nama||'Komunitas',crumb:p=>p.alias,sub:'Detail langganan',render(p){
   const s=sub(p.alias); if(!s) return notFound('Komunitas');
   const st=subStatus(s), paid=s.paket!=='FREE', invs=subInv(s).slice().reverse(), renew=renewOf(s);
   const cur=subInv(s).filter(i=>i.jenis==='Langganan').pop(), telat=invs.find(i=>invStatus(i)==='terlambat');
-  const dibayar=sum(invs.filter(i=>i.status==='lunas'),i=>i.nominal-i.refunded), ppnDibayar=sum(invs.filter(i=>i.status==='lunas'),i=>Math.round((i.ppn||0)*(1-i.refunded/i.nominal))), u=s.anggota/s.kap;
+  const dibayar=sum(invs.filter(i=>i.status==='lunas'),i=>i.nominal-i.refunded), u=s.anggota/s.kap;
   const acts=[];
   if(st==='berhenti') acts.push(btn('Aktifkan langganan lagi','scrKapasitas',{alias:s.alias,paket:'Advance'},'play'));
   else if(!paid) acts.push(btn('Upgrade ke Advance','scrKapasitas',{alias:s.alias,paket:'Advance'},'up'));
@@ -955,7 +953,7 @@ PAGES.scrKomunitas={nav:'scrLangganan',parent:()=>({id:'scrLangganan'}),title:p=
   if(st==='ditangguhkan') acts.push(abtn('Aktifkan kembali','unsuspend',{a:s.alias},'play','ghost'));
   else if(paid && st!=='berhenti') acts.push(btn('Tangguhkan','scrTangguh',{alias:s.alias},'pause','ghost dangert'));
   const notes=[];
-  if(telat) notes.push(note('danger',`Faktur <b>${telat.id}</b> sebesar <b>${rp(telat.nominal)}</b>${telat.ppn?' (termasuk PPN '+rp(telat.ppn)+')':''} lewat jatuh tempo ${diffD(telat.tempo,TODAY)} hari (${fd(telat.tempo)}).`,btn('Kirim pengingat','scrPengingat',{inv:telat.id},'send')+btn('Lihat faktur','scrFaktur',{id:telat.id},'doc','ghost')));
+  if(telat) notes.push(note('danger',`Faktur <b>${telat.id}</b> sebesar <b>${rp(telat.nominal)}</b> lewat jatuh tempo ${diffD(telat.tempo,TODAY)} hari (${fd(telat.tempo)}).`,btn('Kirim pengingat','scrPengingat',{inv:telat.id},'send')+btn('Lihat faktur','scrFaktur',{id:telat.id},'doc','ghost')));
   if(st==='ditangguhkan') notes.push(note('danger',`Ditangguhkan sejak ${fd(s.tangguh.tgl)}, ${s.tangguh.jam} oleh ${esc(s.tangguh.oleh)} · <b>${esc(s.tangguh.alasan)}</b>${s.tangguh.catatan?` — “${esc(s.tangguh.catatan)}”`:''}. Fitur Advance terkunci dan penagihan dihentikan.`));
   if(st==='akan berakhir') notes.push(note('warn',`Perpanjangan <b>${fd(renew)}</b> dibayar manual lewat ${esc(s.metode)}. Faktur periode berikutnya terbit pada tanggal itu.`,btn('Ingatkan pengurus','scrKontak',{alias:s.alias,topik:'pembayaran'},'chat','ghost')));
   if(s.jadwal) notes.push(note('info',`Perubahan terjadwal mulai <b>${fd(s.jadwal.berlaku)}</b>: ${jadwalLabel(s.jadwal)}.`,abtn('Batalkan jadwal','cancelJadwal',{a:s.alias},'x','ghost')));
@@ -970,8 +968,8 @@ PAGES.scrKomunitas={nav:'scrLangganan',parent:()=>({id:'scrLangganan'}),title:p=
     <div class="grid kpis" style="margin-bottom:16px">
       ${kpi({i:'grid',c:'b',v:PAKET[s.paket],l:paid?'Siklus '+SIKLUS[s.bulan].toLowerCase():'Paket gratis'})}
       ${kpi({i:'users',c:'p',v:`${num(s.anggota)}<small> / ${num(s.kap)}</small>`,l:'Anggota / kapasitas'})}
-      ${kpi({i:'money',c:'g',v:rp(paid&&st!=='berhenti'&&st!=='ditangguhkan'?perBln(s):0),l:'Tarif efektif / bulan · sebelum PPN'})}
-      ${kpi({i:'card',c:'o',v:rp(dibayar),l:`Total dibayar · termasuk PPN ${rp(ppnDibayar)}`})}
+      ${kpi({i:'money',c:'g',v:rp(paid&&st!=='berhenti'&&st!=='ditangguhkan'?perBln(s):0),l:'Tarif efektif / bulan'})}
+      ${kpi({i:'card',c:'o',v:rp(dibayar),l:'Total dibayar (bersih refund)'})}
     </div>
     <div class="grid two-eq">
       <div class="card panel"><h3>Rincian biaya</h3><div class="ph-sub" style="margin-bottom:10px">${paid?'Rumus harga '+PAKET[s.paket]:'Paket Esensial'}</div>${breakdownHTML(s)}</div>
@@ -987,7 +985,7 @@ PAGES.scrKomunitas={nav:'scrLangganan',parent:()=>({id:'scrLangganan'}),title:p=
       </div>
     </div>
     <div class="sec-h"><h2>Riwayat tagihan <span class="count">${invs.length}</span></h2>${invs.length?`<button class="linkbtn" ${G('scrTagihan')}>Semua tagihan →</button>`:''}</div>
-    ${table(['No. Faktur','Jenis','Periode','#DPP','#PPN 11%','#Nominal','Status','#'],invs.map(i=>`<tr class="click" ${G('scrFaktur',{id:i.id})}><td class="cell-main">${i.id}</td><td class="cell-sub">${jenisLabel(i)}</td><td class="cell-sub">${perLabel(i)}</td><td class="num">${rp(i.ppn?i.dpp:i.nominal)}</td><td class="num">${i.ppn?rp(i.ppn):'—'}</td><td class="num">${rp(i.nominal)}</td><td>${stTag(invStatus(i))}${partTag(i)}</td><td class="num">${detailBtn('scrFaktur',{id:i.id})}</td></tr>`),'Paket Esensial tidak ditagih.')}
+    ${table(['No. Faktur','Jenis','Periode','#Nominal','Status','#'],invs.map(i=>`<tr class="click" ${G('scrFaktur',{id:i.id})}><td class="cell-main">${i.id}</td><td class="cell-sub">${jenisLabel(i)}</td><td class="cell-sub">${perLabel(i)}</td><td class="num">${rp(i.nominal)}</td><td>${stTag(invStatus(i))}${partTag(i)}</td><td class="num">${detailBtn('scrFaktur',{id:i.id})}</td></tr>`),'Paket Esensial tidak ditagih.')}
     <div class="grid two-eq" style="margin-top:16px">
       <div class="card panel"><h3>Top up kredit anggota</h3><div class="ph-sub">${crs.length} transaksi · ${rp(sum(crs.filter(t=>t.status==='diterima'),t=>t.nominal))} diterima</div>
         ${crs.length?crs.slice(0,6).map(t=>`<div class="list-row click" ${G('scrTransaksi',{id:t.id})}><div class="lr-ico">${ic('card')}</div><div style="flex:1;min-width:0"><div class="cell-main" style="font-size:13px">${esc(t.user)} · ${num(t.kredit)} kredit</div><div class="cell-sub">${t.id} · ${fd(t.tgl)}</div></div>${stTag(t.status)}</div>`).join(''):'<div class="empty">Belum ada top up dari anggota komunitas ini.</div>'}</div>
@@ -1028,14 +1026,14 @@ function kapPrevHTML(d,s){
   const nwL=d.paket==='FREE'?'Esensial · 20 anggota':`${PAKET[d.paket]} · ${num(d.paket==='Advance'?Math.min(1000,Math.max(30,ceil10(d.kap))):d.kap)} anggota · ${d.pen} peninjau`;
   let rows='';
   if(d.paket==='Advance'){ const h=harga(d.kap,d.pen,d.bulan);
-    rows=`<div class="b"><span>${num(h.n)} anggota × ${rpT(h.tarif)}</span><b>${rp(h.ba)}</b></div><div class="b"><span>Peninjau · ${h.p} orang</span><b>${rp(h.bp)}</b></div>${h.dk?`<div class="b minus"><span>Diskon ${h.dk*100}% · ${SIKLUS[h.b].toLowerCase()}</span><b>− ${rp(h.pb*h.dk)}/bln</b></div>`:''}${ppnBrk(h.total,'Ditagih per '+SIKLUS[h.b].toLowerCase()+' (termasuk PPN)')}`;
+    rows=`<div class="b"><span>${num(h.n)} anggota × ${rpT(h.tarif)}</span><b>${rp(h.ba)}</b></div><div class="b"><span>Peninjau · ${h.p} orang</span><b>${rp(h.bp)}</b></div>${h.dk?`<div class="b minus"><span>Diskon ${h.dk*100}% · ${SIKLUS[h.b].toLowerCase()}</span><b>− ${rp(h.pb*h.dk)}/bln</b></div>`:''}<div class="b tot"><span>Ditagih per ${SIKLUS[h.b].toLowerCase()}</span><b>${rp(h.total)}</b></div>`;
   } else if(d.paket==='Big Org'){ const g=bigRinci(d.kap,d.pen,d.tarif,12);
-    rows=bigLines(g,'bln').map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')+`<div class="b"><span>Kontrak per bulan</span><b>${rp(g.kontrak)}</b></div>${ppnBrk(g.total,'Ditagih per 12 bulan (termasuk PPN)')}`; }
+    rows=bigLines(g,'bln').map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')+`<div class="b"><span>Kontrak per bulan</span><b>${rp(g.kontrak)}</b></div><div class="b tot"><span>Ditagih per 12 bulan</span><b>${rp(g.total)}</b></div>`; }
   else rows=`<div class="b tot"><span>Esensial</span><b>FREE</b></div>`;
   let eff;
-  if(fresh) eff=d.paket==='FREE'?note('muted','Pilih Advance atau Big Organization untuk memulai langganan.'):note('info',`Faktur pertama <b>${rp(kenaPpn(d.paket==='Big Org'?bigRinci(d.kap,d.pen,d.tarif,12).total:harga(d.kap,d.pen,d.bulan).total).nominal)}</b> (termasuk PPN 11%) untuk ${fd(TODAY)} – ${fd(addD(addM(TODAY,d.bulan),-1))}, jatuh tempo ${fd(addD(TODAY,7))}.`);
+  if(fresh) eff=d.paket==='FREE'?note('muted','Pilih Advance atau Big Organization untuk memulai langganan.'):note('info',`Faktur pertama <b>${rp(d.paket==='Big Org'?bigRinci(d.kap,d.pen,d.tarif,12).total:harga(d.kap,d.pen,d.bulan).total)}</b> untuk ${fd(TODAY)} – ${fd(addD(addM(TODAY,d.bulan),-1))}, jatuh tempo ${fd(addD(TODAY,7))}.`);
   else if(d.kapan==='sekarang'){ const sisa=diffD(TODAY,r), pr=Math.round((nw-cur)*sisa/30);
-    eff=note('info',`Tagihan penyesuaian prorata <b>${rp(kenaPpn(Math.max(pr,0)).nominal)}</b> (DPP ${rp(Math.max(pr,0))} + PPN 11%, ${sisa} hari sampai ${fd(r)}). ${s.auto?'Dibebankan otomatis ke '+esc(s.metode)+'.':'Menunggu pembayaran pengurus.'}`); }
+    eff=note('info',`Tagihan penyesuaian prorata <b>${rp(Math.max(pr,0))}</b> (${sisa} hari sampai ${fd(r)}). ${s.auto?'Dibebankan otomatis ke '+esc(s.metode)+'.':'Menunggu pembayaran pengurus.'}`); }
   else eff=note('info',`Berlaku <b>${fd(r)}</b>. Tarif sekarang tetap sampai tanggal itu.`);
   const warn=d.paket==='Advance'&&d.kap<s.anggota?note('danger',`Kapasitas di bawah jumlah anggota saat ini (${num(s.anggota)}).`):d.paket==='FREE'&&s.anggota>20?note('danger',`Anggota (${num(s.anggota)}) melebihi batas Esensial 20.`):'';
   const diff=nw-cur;
@@ -1154,14 +1152,14 @@ PAGES.scrTagihan={title:'Tagihan',sub:'Faktur langganan seluruh komunitas',rende
   const rows=invoices.slice().reverse().filter(i=>f==='all'||st(i)===f||(f==='pending'&&st(i)==='terlambat'));
   return `<div class="btn-row" style="justify-content:flex-end;margin-bottom:16px">${btn('Buat invoice kontrak','scrInvoiceBaru',{},'plus')}</div>
   <div class="grid kpis">
-    ${kpi({i:'doc',c:'b',v:rp(sum(invoices,i=>i.nominal)),l:`Total diterbitkan · ${invoices.length} faktur · PPN ${rp(sum(invoices,i=>i.ppn||0))}`,act:'filter',k:'invF',v2:'all'})}
+    ${kpi({i:'doc',c:'b',v:rp(sum(invoices,i=>i.nominal)),l:`Total diterbitkan · ${invoices.length} faktur`,act:'filter',k:'invF',v2:'all'})}
     ${kpi({i:'check',c:'g',v:rp(sum(invoices.filter(i=>i.status==='lunas'),i=>i.nominal-i.refunded)),l:'Diterima (bersih refund)',act:'filter',k:'invF',v2:'lunas'})}
     ${kpi({i:'clock',c:'o',v:rp(sum(invoices.filter(i=>i.status==='pending'),i=>i.nominal)),l:`Belum dibayar · ${invoices.filter(i=>i.status==='pending').length} faktur`,act:'filter',k:'invF',v2:'pending'})}
     ${kpi({i:'refund',c:'p',v:rp(sum(invoices,i=>i.refunded)),l:'Di-refund',act:'filter',k:'invF',v2:'refund'})}
   </div><div style="height:20px"></div>
   ${chips('invF',[['all','Semua'],['lunas','Lunas'],['pending','Belum dibayar'],['terlambat','Terlambat'],['refund','Di-refund']])}
-  ${table(['No. Faktur','Komunitas','Jenis','Periode','#PPN 11%','#Nominal','Jatuh tempo','Status','#'],rows.map(i=>{ const s=sub(i.alias);
-    return `<tr class="click" ${G('scrFaktur',{id:i.id})}><td class="cell-main">${i.id}</td><td>${komCell(s)}</td><td class="cell-sub">${jenisLabel(i)}</td><td class="cell-sub">${perLabel(i)}</td><td class="num">${i.ppn?rp(i.ppn):'—'}</td><td class="num">${rp(i.nominal)}</td><td class="cell-sub">${fd(i.tempo)}</td><td>${stTag(st(i))}${partTag(i)}${linkStatus(i)==='aktif'?'<span class="tag adv sm">Link aktif</span>':''}</td><td class="num">${detailBtn('scrFaktur',{id:i.id})}</td></tr>`; }),'Tidak ada faktur pada filter ini.')}`;
+  ${table(['No. Faktur','Komunitas','Jenis','Periode','#Nominal','Jatuh tempo','Status','#'],rows.map(i=>{ const s=sub(i.alias);
+    return `<tr class="click" ${G('scrFaktur',{id:i.id})}><td class="cell-main">${i.id}</td><td>${komCell(s)}</td><td class="cell-sub">${jenisLabel(i)}</td><td class="cell-sub">${perLabel(i)}</td><td class="num">${rp(i.nominal)}</td><td class="cell-sub">${fd(i.tempo)}</td><td>${stTag(st(i))}${partTag(i)}${linkStatus(i)==='aktif'?'<span class="tag adv sm">Link aktif</span>':''}</td><td class="num">${detailBtn('scrFaktur',{id:i.id})}</td></tr>`; }),'Tidak ada faktur pada filter ini.')}`;
 }};
 
 /* ----- Faktur ----- */
