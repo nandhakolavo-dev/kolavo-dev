@@ -1182,6 +1182,7 @@ PAGES.scrFaktur={nav:'scrTagihan',parent:()=>({id:'scrTagihan'}),title:p=>p.id,s
   const acts=[];
   if(i.status==='pending'){ acts.push(abtn('Catat pembayaran','payOpen',{id:i.id},'check')); acts.push(btn(i.link?'Kirim link':'Kirim pengingat','scrPengingat',{inv:i.id},'send','ghost'));
     if(!i.link) acts.push(abtn('Buat link pembayaran','linkMake',{id:i.id},'link','ghost')); }
+  if(i.status==='lunas') acts.push(btn('Lihat kuitansi','scrKuitansi',{id:i.id},'doc','ghost'));
   if(i.status==='lunas' && max>0) acts.push(btn('Refund','scrRefund',{tipe:'inv',ref:i.id},'refund','ghost'));
   acts.push(abtn('Cetak / PDF','print',{},'print','ghost'));
   acts.push(btn('Buka komunitas','scrKomunitas',{alias:s.alias},'users','ghost'));
@@ -1212,6 +1213,41 @@ PAGES.scrFaktur={nav:'scrTagihan',parent:()=>({id:'scrTagihan'}),title:p=>p.id,s
       <div class="foot-note">Faktur ini dibuat otomatis oleh sistem Kolavo dan sah tanpa tanda tangan.</div>
     </div>
     <div>${linkPanel(i)}<div class="card panel"><h3>Riwayat faktur</h3><div class="ph-sub" style="margin-bottom:16px">${jenisLabel(i)} · ${esc(s.alias)}</div>${invTimeline(i)}</div></div>
+  </div>`;
+}};
+
+/* ----- Kuitansi (dikirim otomatis ke klien saat pembayaran diterima) ----- */
+function terbilang(n){
+  const A=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+  const f=x=>x<12?A[x]:x<20?f(x-10)+' belas':x<100?f(Math.floor(x/10))+' puluh '+f(x%10):x<200?'seratus '+f(x-100):x<1000?f(Math.floor(x/100))+' ratus '+f(x%100)
+    :x<2000?'seribu '+f(x-1000):x<1e6?f(Math.floor(x/1000))+' ribu '+f(x%1000):x<1e9?f(Math.floor(x/1e6))+' juta '+f(x%1e6):f(Math.floor(x/1e9))+' miliar '+f(x%1e9);
+  const t=f(Math.round(n)).replace(/\s+/g,' ').trim(); return t.charAt(0).toUpperCase()+t.slice(1)+' rupiah';
+}
+const kwNo=i=>'KW-'+i.id.slice(4);
+PAGES.scrKuitansi={nav:'scrTagihan',parent:p=>({id:'scrFaktur',p:{id:p.id}}),title:p=>kwNo({id:p.id}),sub:p=>'Kuitansi '+p.id,render(p){
+  const i=invById(p.id); if(!i) return notFound('Faktur');
+  if(!i.bayar) return `<div class="card panel">${note('warn','Kuitansi terbit setelah pembayaran diterima. Faktur ini belum dibayar.')}</div>`;
+  const s=sub(i.alias), pn=i.penerima||{nama:s.pengurus[0].nama,lembaga:s.nama,email:s.pengurus[0].email}, b=i.bayar;
+  const dpp=i.ppn?i.dpp:i.nominal;
+  return `<div class="btn-row" style="margin-bottom:16px">${abtn('Cetak / PDF','print',{},'print','ghost')}${btn('Buka faktur','scrFaktur',{id:i.id},'doc','ghost')}</div>
+  <div class="grid two" style="align-items:start">
+    <div class="card doc print-area">
+      <div class="doc-h"><div class="brand" style="padding:0"><div class="mark">K</div><div><div style="font-weight:700;font-size:16px">Kolavo</div><div class="cell-sub">Basecamp digital komunitasmu · kolavo.app</div></div></div>
+        <div style="text-align:right"><div class="doc-title">KUITANSI</div><div class="cell-main">${kwNo(i)}</div><div class="stamp" style="color:var(--ok)">Lunas</div></div></div>
+      <div class="kv three" style="margin-top:20px"><div><div class="k">Tanggal bayar</div><div class="v">${fd(b.tgl)}${b.jam?', '+b.jam:''}</div></div><div><div class="k">Metode</div><div class="v">${esc(b.metode)}</div><div class="cell-sub">ref ${esc(b.ref)}</div></div><div><div class="k">Untuk faktur</div><div class="v">${i.id}</div><div class="cell-sub">${perLabel(i)}</div></div></div>
+      <div class="kv" style="margin-top:18px"><div><div class="k">Telah diterima dari</div><div class="v">${esc(pn.lembaga)}</div><div class="cell-sub">${esc(pn.nama)} · ${esc(pn.email)}${pn.npwp?'<br>NPWP '+esc(pn.npwp):''}</div></div>
+        <div><div class="k">Untuk pembayaran</div><div class="v">${jenisLabel(i)}</div><div class="cell-sub">${PAKET[(i.aktivasi&&i.aktivasi.paket)||(i.rincian.big?'Big Org':'Advance')]} · ${esc(s.nama)}</div></div></div>
+      <table><thead><tr><th>Rincian</th><th class="num">Jumlah</th></tr></thead><tbody>
+        <tr class="sub"><td>Subtotal (DPP)</td><td class="num">${rp(dpp)}</td></tr>
+        <tr><td>PPN 11%</td><td class="num">${i.ppn?rp(i.ppn):'—'}</td></tr>
+        <tr class="tot"><td>Total dibayar</td><td class="num">${rp(i.nominal)}</td></tr>
+      </tbody></table>
+      <div class="cell-sub" style="margin-top:12px"><i>Terbilang: ${terbilang(i.nominal)}</i></div>
+      <div class="foot-note">Kuitansi ini dibuat otomatis oleh sistem Kolavo dan sah tanpa tanda tangan.${i.ppn?' Faktur pajak dikirim terpisah.':''}</div>
+    </div>
+    <div><div class="card panel"><h3>Pengiriman</h3><div class="ph-sub" style="margin-bottom:14px">Dikirim otomatis saat pembayaran diterima</div>
+      <div class="list-row"><div class="lr-ico">${ic('mail')}</div><div><div class="cell-main" style="font-size:13px">Email ke ${esc(pn.nama)}</div><div class="cell-sub">${esc(pn.email)} · ${fd(b.tgl)}${b.jam?', '+b.jam:''}</div></div></div>
+    </div></div>
   </div>`;
 }};
 
@@ -1320,7 +1356,7 @@ function payerHTML(i){
   const head=`<div class="payer-h"><div class="payer-logo">Kolavo<b>.</b></div><span class="cell-sub">${i.id}</span></div>`;
   if(ls==='lunas') return `<div class="payer">${head}<div class="payer-done"><div class="ok-ic">${ic('check')}</div><h3>Pembayaran diterima</h3>
     <p class="cell-sub" style="margin-top:6px">${rp(i.nominal)}${i.ppn?' (termasuk PPN 11% '+rp(i.ppn)+')':''} · ${esc(i.bayar.metode)} · ${fd(i.bayar.tgl)}${i.bayar.jam?', '+i.bayar.jam:''}</p>
-    <p class="cell-sub" style="margin-top:12px">${i.aktivasi?`Big Organization untuk <b>${esc(s.nama)}</b> aktif sampai ${fd(i.akhir)}.`:'Terima kasih.'} Kuitansi dikirim ke ${esc(pn.email)}.</p></div></div>`;
+    <p class="cell-sub" style="margin-top:12px">${i.aktivasi?`Big Organization untuk <b>${esc(s.nama)}</b> aktif sampai ${fd(i.akhir)}.`:'Terima kasih.'} Kuitansi dikirim ke ${esc(pn.email)}.</p>${btn('Lihat kuitansi','scrKuitansi',{id:i.id},'doc','ghost')}</div></div>`;
   if(ls!=='aktif') return `<div class="payer">${head}<div class="payer-done"><h3>Link ini sudah tidak berlaku</h3>
     <p class="cell-sub" style="margin-top:6px">${ls==='kedaluwarsa'?'Masa berlakunya habis '+fd(i.tempo)+'.':'Link ini dinonaktifkan atau diganti link baru oleh tim Kolavo.'} Minta link terbaru ke tim Kolavo.</p></div></div>`;
   const ringkas=`<div class="cell-sub">Tagihan untuk ${esc(pn.lembaga)}</div><div class="payer-amt">${rp(i.nominal)}</div><div class="cell-sub">${i.ppn?'Sudah termasuk PPN 11% · ':''}Bayar sebelum ${fd(i.tempo)}</div>${pajak}
