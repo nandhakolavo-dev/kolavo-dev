@@ -232,6 +232,7 @@ input[type=range]{width:100%; accent-color:var(--primary)}
 .brk .b.tot{border-bottom:0; font-size:14.5px}
 .brk .b.tot span{color:var(--ink); font-weight:600}
 .brk .b.minus b{color:var(--ok)}
+.brk .b.sub span,.brk .b.sub b{color:var(--ink); font-weight:600}
 .kv{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 20px}
 .kv.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kv .k{color:var(--muted); font-size:11.5px}
@@ -292,6 +293,7 @@ input[type=range]{width:100%; accent-color:var(--primary)}
 .doc td{padding:12px 0; border-bottom:1px solid var(--line); vertical-align:top}
 .doc tr.tot td{font-weight:700; font-size:15px; border-bottom:0; padding-top:16px}
 .doc tr.minus td:last-child{color:var(--ok)}
+.doc tr.sub td{font-weight:600}
 .doc .foot-note{color:var(--muted); font-size:11.5px; margin-top:22px}
 
 /* ---------- Email preview ---------- */
@@ -1196,7 +1198,7 @@ PAGES.scrFaktur={nav:'scrTagihan',parent:()=>({id:'scrTagihan'}),title:p=>p.id,s
       <div class="kv" style="margin-top:18px"><div><div class="k">Ditagihkan kepada</div><div class="v">${esc(i.penerima?i.penerima.lembaga:s.nama)}</div><div class="cell-sub">${i.penerima?esc(i.penerima.nama)+', '+esc(i.penerima.jabatan)+' · '+esc(i.penerima.email)+(i.penerima.npwp?'<br>NPWP '+esc(i.penerima.npwp):''):esc(s.pengurus[0].nama)+' · '+esc(s.pengurus[0].email)}</div></div>
         <div><div class="k">Pembayaran</div><div class="v">${i.bayar?esc(i.bayar.metode):i.link?'Lewat link pembayaran':'—'}</div><div class="cell-sub">${i.bayar?fd(i.bayar.tgl)+' · ref '+esc(i.bayar.ref):i.link?esc(payUrl(i)):'Belum ada pembayaran'}</div></div></div>
       <table><thead><tr><th>Deskripsi</th><th class="num">Jumlah</th></tr></thead><tbody>
-        ${invLines(i).map(([t,v])=>`<tr class="${v<0?'minus':''}"><td>${esc(t)}</td><td class="num">${v<0?'− ':''}${rp(Math.abs(v))}</td></tr>`).join('')}
+        ${invLines(i).map(([t,v,k])=>`<tr class="${k||(v<0?'minus':'')}"><td>${esc(t)}</td><td class="num">${v<0?'− ':''}${rp(Math.abs(v))}</td></tr>`).join('')}
         <tr class="tot"><td>Total</td><td class="num">${rp(i.nominal)}</td></tr>
         ${i.refunded?`<tr class="minus"><td>Dikembalikan (refund)</td><td class="num">− ${rp(i.refunded)}</td></tr><tr class="tot"><td>Nilai bersih</td><td class="num">${rp(i.nominal-i.refunded)}</td></tr>`:''}
       </tbody></table>
@@ -1224,7 +1226,7 @@ function linkPanel(i){
 function invDefault(s,seed){
   const kap=Math.max(1100,s.target||ceil10(s.anggota*1.2));
   return {seed,alias:s.alias,penerima:0,lembaga:s.nama,npwp:'',kap,pen:Math.max(3,s.pen),tarif:tarifBig(s),
-    bulan:12,extra:[],dk:0,ppn:false,tempo:14,metode:{va:true,kartu:true,transfer:true,qris:true},catatan:'',err:''};
+    bulan:12,extra:[],dk:0,ppn:true,tempo:14,metode:{va:true,kartu:true,transfer:true,qris:true},catatan:'',err:''};
 }
 const acuanTeks=d=>{ const g=bigRinci(d.kap,d.pen,d.tarif,1);
   return g.potAng>0?`tarif Advance ${rpT(ACUAN_TARIF)} · potongan ${rpT(g.potAng)}/anggota (${pctT(g.potPct)})`:`tarif Advance ${rpT(ACUAN_TARIF)} · tanpa potongan`; };
@@ -1241,7 +1243,7 @@ function invPrevHTML(d){
       ${bigLines(h.g).map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')}
       ${d.extra.filter(x=>+x.v>0).map(x=>`<div class="b"><span>${esc(x.t||'Item tambahan')}</span><b>${rp(+x.v)}</b></div>`).join('')}
       ${h.pot?`<div class="b minus"><span>Diskon ${d.dk}%</span><b>− ${rp(h.pot)}</b></div>`:''}
-      ${h.ppn?`<div class="b"><span>PPN 11%</span><b>${rp(h.ppn)}</b></div>`:''}
+      ${h.ppn?`<div class="b sub"><span>Subtotal (DPP)</span><b>${rp(h.dpp)}</b></div><div class="b"><span>PPN 11%</span><b>${rp(h.ppn)}</b></div>`:''}
       <div class="b tot"><span>Total</span><b>${rp(h.total)}</b></div></div>
     <div class="rowbox"><span class="k">Setara per bulan</span><span class="v">${rp(h.total/d.bulan)}</span></div>
     <div class="rowbox"><span class="k">Harga per anggota / bulan</span><span class="v">${rpT(h.g.tarif)}${h.g.potAng>0?` <span class="cell-sub">hemat ${rpT(h.g.potAng)} dari tarif Advance</span>`:''}</span></div>
@@ -1276,7 +1278,7 @@ PAGES.scrInvoiceBaru={nav:'scrTagihan',parent:()=>({id:'scrTagihan'}),title:'Bua
       <label class="fld"><span class="l">Diskon</span><div class="input-pre"><input class="input" type="number" min="0" max="50" value="${d.dk}" data-live="invNum" data-f="dk"><span style="padding:0 13px 0 0">%</span></div></label>
       <div class="fld"><span class="l">Jatuh tempo</span><div class="opts">${[7,14,30].map(n=>`<button type="button" class="opt${d.tempo===n?' on':''}" data-act="invSet" data-f="tempo" data-v="${n}"><div class="t">${n} hari</div></button>`).join('')}</div></div>
     </div>
-    <label class="check"><input type="checkbox" data-live="invPpn" ${d.ppn?'checked':''}><span><b>Kenakan PPN 11%</b><br><span class="cell-sub">Hanya bila Kolavo sudah PKP · faktur pajak dikirim terpisah</span></span></label>
+    <label class="check"><input type="checkbox" data-live="invPpn" ${d.ppn?'checked':''}><span><b>Kenakan PPN 11%</b><br><span class="cell-sub">Dari subtotal setelah diskon (DPP) · faktur pajak dikirim terpisah</span></span></label>
 
     <h3 style="margin-top:14px">Metode di link pembayaran</h3><div class="ph-sub" style="margin-bottom:12px">Yang dicentang muncul di halaman pembayar</div>
     <div id="invMetode">${metodeHTML(d)}</div>
@@ -1314,7 +1316,7 @@ function payerHTML(i){
   if(ls!=='aktif') return `<div class="payer">${head}<div class="payer-done"><h3>Link ini sudah tidak berlaku</h3>
     <p class="cell-sub" style="margin-top:6px">${ls==='kedaluwarsa'?'Masa berlakunya habis '+fd(i.tempo)+'.':'Link ini dinonaktifkan atau diganti link baru oleh tim Kolavo.'} Minta link terbaru ke tim Kolavo.</p></div></div>`;
   const ringkas=`<div class="cell-sub">Tagihan untuk ${esc(pn.lembaga)}</div><div class="payer-amt">${rp(i.nominal)}</div><div class="cell-sub">Bayar sebelum ${fd(i.tempo)}</div>
-    <details class="payer-sec"><summary>Rincian tagihan</summary><div class="brk" style="margin-top:10px">${invLines(i).map(([t,v])=>`<div class="b${v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')}<div class="b tot"><span>Total</span><b>${rp(i.nominal)}</b></div></div>${i.catatan?`<p class="cell-sub" style="margin-top:8px">Catatan: ${esc(i.catatan)}</p>`:''}</details>`;
+    <details class="payer-sec"><summary>Rincian tagihan</summary><div class="brk" style="margin-top:10px">${invLines(i).map(([t,v,k])=>`<div class="b${k?' '+k:v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')}<div class="b tot"><span>Total</span><b>${rp(i.nominal)}</b></div></div>${i.catatan?`<p class="cell-sub" style="margin-top:8px">Catatan: ${esc(i.catatan)}</p>`:''}</details>`;
   const ganti=`<button type="button" class="linkbtn" data-act="byBack">Ganti metode</button>`;
   let body;
   if(!d.m) body=`<div class="payer-sec"><div class="payer-k">Pilih metode pembayaran</div>${i.link.metode.map(m=>`<button type="button" class="opt row" data-act="bySel" data-v="${m}"><span><span class="t" style="display:block">${METODE[m].t}</span><span class="s" style="display:block">${METODE[m].s}</span></span><span class="go">→</span></button>`).join('')}</div>`;
@@ -1773,7 +1775,7 @@ const ACT={
    const pn=s.pengurus[+d.penerima]||s.pengurus[0];
    const lines=bigLines(h.g).concat(d.extra.filter(x=>+x.v>0).map(x=>[x.t.trim(),+x.v]));
    if(h.pot) lines.push([`Diskon ${d.dk}%`,-h.pot]);
-   if(h.ppn) lines.push(['PPN 11%',h.ppn]);
+   if(h.ppn) lines.push(['Subtotal (DPP)',h.dpp,'sub'],['PPN 11%',h.ppn]);
    const i=newInvoice({alias:s.alias,jenis:'Langganan',mulai:TODAY,akhir:addD(addM(TODAY,d.bulan),-1),tempo:addD(TODAY,d.tempo),nominal:h.total,
      rincian:h.g,lines,
      penerima:{nama:pn.nama,jabatan:pn.jabatan,email:pn.email,lembaga:d.lembaga.trim()||s.nama,npwp:d.npwp.trim()},catatan:d.catatan.trim(),
