@@ -406,6 +406,8 @@ body:not(.authed) .gate{display:grid; grid-template-columns:1.05fr .95fr; min-he
 .payer-logo b{color:var(--accent)}
 .payer-amt{font-size:30px; font-weight:700; margin:4px 0 2px; font-variant-numeric:tabular-nums}
 .payer-sec{border-top:1px solid var(--line); padding-top:16px; margin-top:16px}
+.payer-tax{display:grid; grid-template-columns:1fr auto; gap:4px 12px; margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--surface-2); font-size:12.5px; color:var(--muted)}
+.payer-tax b{color:var(--ink); font-weight:600; text-align:right; font-variant-numeric:tabular-nums}
 .payer-sec > summary{cursor:pointer; font-weight:600; font-size:13px}
 .payer-k{font-weight:600; font-size:13px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px}
 .payer .opt.row{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin-bottom:8px}
@@ -1313,14 +1315,15 @@ function qrSvg(seed){
   return `<svg class="payer-qr" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-label="Kode QRIS contoh"><g fill="#111">${r}</g></svg>`;
 }
 function payerHTML(i){
+  const pajak=i.ppn?`<div class="payer-tax"><span>Subtotal (DPP)</span><b>${rp(i.dpp)}</b><span>PPN 11%</span><b>${rp(i.ppn)}</b></div>`:'';
   const s=sub(i.alias), d=UI.by, ls=linkStatus(i), pn=i.penerima||{nama:s.pengurus[0].nama,lembaga:s.nama,email:s.pengurus[0].email};
   const head=`<div class="payer-h"><div class="payer-logo">Kolavo<b>.</b></div><span class="cell-sub">${i.id}</span></div>`;
   if(ls==='lunas') return `<div class="payer">${head}<div class="payer-done"><div class="ok-ic">${ic('check')}</div><h3>Pembayaran diterima</h3>
-    <p class="cell-sub" style="margin-top:6px">${rp(i.nominal)} · ${esc(i.bayar.metode)} · ${fd(i.bayar.tgl)}${i.bayar.jam?', '+i.bayar.jam:''}</p>
+    <p class="cell-sub" style="margin-top:6px">${rp(i.nominal)}${i.ppn?' (termasuk PPN 11% '+rp(i.ppn)+')':''} · ${esc(i.bayar.metode)} · ${fd(i.bayar.tgl)}${i.bayar.jam?', '+i.bayar.jam:''}</p>
     <p class="cell-sub" style="margin-top:12px">${i.aktivasi?`Big Organization untuk <b>${esc(s.nama)}</b> aktif sampai ${fd(i.akhir)}.`:'Terima kasih.'} Kuitansi dikirim ke ${esc(pn.email)}.</p></div></div>`;
   if(ls!=='aktif') return `<div class="payer">${head}<div class="payer-done"><h3>Link ini sudah tidak berlaku</h3>
     <p class="cell-sub" style="margin-top:6px">${ls==='kedaluwarsa'?'Masa berlakunya habis '+fd(i.tempo)+'.':'Link ini dinonaktifkan atau diganti link baru oleh tim Kolavo.'} Minta link terbaru ke tim Kolavo.</p></div></div>`;
-  const ringkas=`<div class="cell-sub">Tagihan untuk ${esc(pn.lembaga)}</div><div class="payer-amt">${rp(i.nominal)}</div><div class="cell-sub">Bayar sebelum ${fd(i.tempo)}</div>
+  const ringkas=`<div class="cell-sub">Tagihan untuk ${esc(pn.lembaga)}</div><div class="payer-amt">${rp(i.nominal)}</div><div class="cell-sub">${i.ppn?'Sudah termasuk PPN 11% · ':''}Bayar sebelum ${fd(i.tempo)}</div>${pajak}
     <details class="payer-sec"><summary>Rincian tagihan</summary><div class="brk" style="margin-top:10px">${invLines(i).map(([t,v,k])=>`<div class="b${k?' '+k:v<0?' minus':''}"><span>${esc(t)}</span><b>${v<0?'− ':''}${rp(Math.abs(v))}</b></div>`).join('')}<div class="b tot"><span>Total</span><b>${rp(i.nominal)}</b></div></div>${i.catatan?`<p class="cell-sub" style="margin-top:8px">Catatan: ${esc(i.catatan)}</p>`:''}</details>`;
   const ganti=`<button type="button" class="linkbtn" data-act="byBack">Ganti metode</button>`;
   let body;
@@ -1781,7 +1784,7 @@ const ACT={
    const lines=bigLines(h.g).concat(d.extra.filter(x=>+x.v>0).map(x=>[x.t.trim(),+x.v]));
    if(h.pot) lines.push([`Diskon ${d.dk}%`,-h.pot]);
    if(h.ppn) lines.push(['Subtotal (DPP)',h.dpp,'sub'],['PPN 11%',h.ppn]);
-   const i=newInvoice({alias:s.alias,jenis:'Langganan',mulai:TODAY,akhir:addD(addM(TODAY,d.bulan),-1),tempo:addD(TODAY,d.tempo),nominal:h.total,
+   const i=newInvoice({alias:s.alias,jenis:'Langganan',mulai:TODAY,akhir:addD(addM(TODAY,d.bulan),-1),tempo:addD(TODAY,d.tempo),nominal:h.total,dpp:h.dpp,ppn:h.ppn,
      rincian:h.g,lines,
      penerima:{nama:pn.nama,jabatan:pn.jabatan,email:pn.email,lembaga:d.lembaga.trim()||s.nama,npwp:d.npwp.trim()},catatan:d.catatan.trim(),
      aktivasi:{paket:'Big Org',kap:d.kap,pen:d.pen,bulan:d.bulan,tarif:+d.tarif}});
