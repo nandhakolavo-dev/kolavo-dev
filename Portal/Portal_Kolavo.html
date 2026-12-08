@@ -1190,6 +1190,7 @@ PAGES.scrFaktur={nav:'scrTagihan',parent:()=>({id:'scrTagihan'}),title:p=>p.id,s
   if(i.status==='pending'){ acts.push(abtn('Catat pembayaran','payOpen',{id:i.id},'check')); acts.push(btn(i.link?'Kirim link':'Kirim pengingat','scrPengingat',{inv:i.id},'send','ghost'));
     if(!i.link) acts.push(abtn('Buat link pembayaran','linkMake',{id:i.id},'link','ghost')); }
   if(i.status==='lunas') acts.push(btn('Lihat kuitansi','scrKuitansi',{id:i.id},'doc','ghost'));
+  if(i.ppn) acts.push(btn('Faktur pajak','scrFakturPajak',{id:i.id},'doc','ghost'));
   if(i.status==='lunas' && max>0) acts.push(btn('Refund','scrRefund',{tipe:'inv',ref:i.id},'refund','ghost'));
   acts.push(abtn('Cetak / PDF','print',{},'print','ghost'));
   acts.push(btn('Buka komunitas','scrKomunitas',{alias:s.alias},'users','ghost'));
@@ -1236,7 +1237,7 @@ PAGES.scrKuitansi={nav:'scrTagihan',parent:p=>({id:'scrFaktur',p:{id:p.id}}),tit
   if(!i.bayar) return `<div class="card panel">${note('warn','Kuitansi terbit setelah pembayaran diterima. Faktur ini belum dibayar.')}</div>`;
   const s=sub(i.alias), pn=i.penerima||{nama:s.pengurus[0].nama,lembaga:s.nama,email:s.pengurus[0].email}, b=i.bayar;
   const dpp=i.ppn?i.dpp:i.nominal;
-  return `<div class="btn-row" style="margin-bottom:16px">${abtn('Cetak / PDF','print',{},'print','ghost')}${btn('Buka faktur','scrFaktur',{id:i.id},'doc','ghost')}</div>
+  return `<div class="btn-row" style="margin-bottom:16px">${abtn('Cetak / PDF','print',{},'print','ghost')}${btn('Buka faktur','scrFaktur',{id:i.id},'doc','ghost')}${i.ppn?btn('Faktur pajak','scrFakturPajak',{id:i.id},'doc','ghost'):''}</div>
   <div class="grid two" style="align-items:start">
     <div class="card doc print-area">
       <div class="doc-h"><div class="brand" style="padding:0"><div class="mark">K</div><div><div style="font-weight:700;font-size:16px">Kolavo</div><div class="cell-sub">Basecamp digital komunitasmu · kolavo.app</div></div></div>
@@ -1250,10 +1251,53 @@ PAGES.scrKuitansi={nav:'scrTagihan',parent:p=>({id:'scrFaktur',p:{id:p.id}}),tit
         <tr class="tot"><td>Total dibayar</td><td class="num">${rp(i.nominal)}</td></tr>
       </tbody></table>
       <div class="cell-sub" style="margin-top:12px"><i>Terbilang: ${terbilang(i.nominal)}</i></div>
-      <div class="foot-note">Kuitansi ini dibuat otomatis oleh sistem Kolavo dan sah tanpa tanda tangan.${i.ppn?' Faktur pajak dikirim terpisah.':''}</div>
+      <div class="foot-note">Kuitansi ini dibuat otomatis oleh sistem Kolavo dan sah tanpa tanda tangan.${i.ppn?` Faktur pajak ${fpNo(i)} dikirim terpisah.`:''}</div>
     </div>
     <div><div class="card panel"><h3>Pengiriman</h3><div class="ph-sub" style="margin-bottom:14px">Dikirim otomatis saat pembayaran diterima</div>
       <div class="list-row"><div class="lr-ico">${ic('mail')}</div><div><div class="cell-main" style="font-size:13px">Email ke ${esc(pn.nama)}</div><div class="cell-sub">${esc(pn.email)} · ${fd(b.tgl)}${b.jam?', '+b.jam:''}</div></div></div>
+    </div></div>
+  </div>`;
+}};
+
+/* ----- Faktur pajak (PPN keluaran) ----- *
+   Terbit saat pembayaran diterima; sebelum itu tampil sebagai draf. Nomor & NPWP di sini contoh. */
+const KOLAVO_PKP={nama:'Kolavo',npwp:'00.000.000.0-000.000 (contoh)',alamat:'Alamat terdaftar PKP (contoh)'};
+const fpNo=i=>'040.000-'+(i.bayar?i.bayar.tgl:i.terbit).slice(2,4)+'.'+String(+i.id.slice(4)).padStart(8,'0');
+function fpBaris(i){ /* baris jasa tanpa Subtotal/PPN: positif = harga jual, negatif = potongan */
+  return invLines(i).filter(([t,v,k])=>k!=='sub' && t!=='PPN 11%');
+}
+PAGES.scrFakturPajak={nav:'scrTagihan',parent:p=>({id:'scrFaktur',p:{id:p.id}}),title:p=>'Faktur pajak '+p.id,sub:p=>{ const i=invById(p.id); return i?sub(i.alias).nama:''; },render(p){
+  const i=invById(p.id); if(!i) return notFound('Faktur');
+  if(!i.ppn) return `<div class="card panel">${note('muted','Faktur ini tidak dikenakan PPN, jadi tidak ada faktur pajak.')}</div>`;
+  const s=sub(i.alias), pn=i.penerima||{nama:s.pengurus[0].nama,lembaga:s.nama,email:s.pengurus[0].email}, terbit=!!i.bayar;
+  const L=fpBaris(i), jual=sum(L.filter(x=>x[1]>0),x=>x[1]), pot=-sum(L.filter(x=>x[1]<0),x=>x[1]);
+  const ret=refunds.filter(r=>r.tipe==='inv'&&r.ref===i.id), ppnRet=sum(ret,r=>Math.round(r.nominal*i.ppn/i.nominal));
+  return `<div class="btn-row" style="margin-bottom:16px">${abtn('Cetak / PDF','print',{},'print','ghost')}${btn('Buka faktur','scrFaktur',{id:i.id},'doc','ghost')}${terbit?btn('Lihat kuitansi','scrKuitansi',{id:i.id},'doc','ghost'):''}</div>
+  ${terbit?'':note('info','Draf. Faktur pajak terbit otomatis saat pembayaran diterima, lalu dikirim ke email penerima tagihan.')}
+  <div class="grid two" style="align-items:start${terbit?'':';margin-top:16px'}">
+    <div class="card doc print-area">
+      <div class="doc-h"><div class="brand" style="padding:0"><div class="mark">K</div><div><div style="font-weight:700;font-size:16px">Kolavo</div><div class="cell-sub">Basecamp digital komunitasmu · kolavo.app</div></div></div>
+        <div style="text-align:right"><div class="doc-title">FAKTUR PAJAK</div><div class="cell-main">${terbit?fpNo(i):'Nomor terbit saat lunas'}</div><div class="stamp" style="color:${terbit?'var(--ok)':'var(--warn)'}">${terbit?'Terbit':'Draf'}</div></div></div>
+      <div class="kv" style="margin-top:20px">
+        <div><div class="k">Pengusaha Kena Pajak (penjual)</div><div class="v">${KOLAVO_PKP.nama}</div><div class="cell-sub">NPWP ${KOLAVO_PKP.npwp}<br>${KOLAVO_PKP.alamat}</div></div>
+        <div><div class="k">Pembeli jasa kena pajak</div><div class="v">${esc(pn.lembaga)}</div><div class="cell-sub">${pn.npwp?'NPWP '+esc(pn.npwp):'NPWP belum diisi · faktur memakai NIK/identitas pengurus'}<br>${esc(pn.nama)} · ${esc(pn.email)}</div></div>
+      </div>
+      <div class="kv three" style="margin-top:18px"><div><div class="k">Tanggal faktur pajak</div><div class="v">${terbit?fd(i.bayar.tgl):'—'}</div></div><div><div class="k">Referensi</div><div class="v">${i.id}</div><div class="cell-sub">${jenisLabel(i)}</div></div><div><div class="k">Masa pajak</div><div class="v">${terbit?BLN[dt(i.bayar.tgl).getMonth()]+' '+i.bayar.tgl.slice(0,4):'—'}</div></div></div>
+      <table><thead><tr><th>Jasa kena pajak</th><th class="num">Harga jual / potongan</th></tr></thead><tbody>
+        ${L.map(([t,v])=>`<tr class="${v<0?'minus':''}"><td>${esc(t)}</td><td class="num">${v<0?'− ':''}${rp(Math.abs(v))}</td></tr>`).join('')}
+        <tr class="sub"><td>Harga jual</td><td class="num">${rp(jual)}</td></tr>
+        ${pot?`<tr class="minus"><td>Dikurangi potongan harga</td><td class="num">− ${rp(pot)}</td></tr>`:''}
+        <tr class="sub"><td>Dasar Pengenaan Pajak (DPP)</td><td class="num">${rp(i.dpp)}</td></tr>
+        <tr class="tot"><td>PPN 11% × DPP</td><td class="num">${rp(i.ppn)}</td></tr>
+        ${ppnRet?`<tr class="minus"><td>Dikoreksi nota retur (refund)</td><td class="num">− ${rp(ppnRet)}</td></tr><tr class="tot"><td>PPN setelah retur</td><td class="num">${rp(i.ppn-ppnRet)}</td></tr>`:''}
+      </tbody></table>
+      <div class="cell-sub" style="margin-top:12px">Jumlah yang dibayar pembeli: ${rp(i.nominal)} (DPP ${rp(i.dpp)} + PPN ${rp(i.ppn)}).</div>
+      <div class="foot-note">Dokumen ini contoh tampilan di prototipe. Faktur pajak resmi dibuat dan dilaporkan lewat sistem perpajakan; nomor dan NPWP di atas bukan nomor sungguhan.</div>
+    </div>
+    <div><div class="card panel"><h3>Status</h3><div class="ph-sub" style="margin-bottom:14px">${terbit?'Dikirim bersama kuitansi':'Menunggu pembayaran'}</div>
+      <div class="rowbox"><span class="k">DPP</span><span class="v">${rp(i.dpp)}</span></div>
+      <div class="rowbox"><span class="k">PPN keluaran</span><span class="v">${rp(i.ppn-ppnRet)}</span></div>
+      ${terbit?`<div class="list-row"><div class="lr-ico">${ic('mail')}</div><div><div class="cell-main" style="font-size:13px">Email ke ${esc(pn.nama)}</div><div class="cell-sub">${esc(pn.email)} · ${fd(i.bayar.tgl)}</div></div></div>`:''}
     </div></div>
   </div>`;
 }};
