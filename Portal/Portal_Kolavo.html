@@ -151,7 +151,7 @@ tbody td{padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:
 tbody tr:last-child td{border-bottom:0}
 tr.click{cursor:pointer}
 tr.click:hover{background:var(--surface-2)}
-.num{text-align:right; font-variant-numeric:tabular-nums}
+.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
 .cell-main{font-weight:600}
 .cell-sub{color:var(--muted); font-size:11.5px}
 .tag{display:inline-flex; align-items:center; gap:5px; border-radius:100px; padding:3px 10px; font-size:11.5px; font-weight:600; white-space:nowrap}
@@ -921,11 +921,11 @@ PAGES.scrLangganan={title:'Langganan',sub:'Paket, kapasitas & status setiap komu
     ${kpi({i:'up',c:'b',v:live.filter(s=>s.paket==='Advance').length,l:'Advance',act:'filter',k:'subF',v2:'Advance'})}
     ${kpi({i:'grid',c:'p',v:live.filter(s=>s.paket==='FREE').length,l:'Esensial (FREE)',act:'filter',k:'subF',v2:'FREE'})}
     ${kpi({i:'users',c:'o',v:live.filter(s=>s.paket==='Big Org').length,l:'Big Organization',act:'filter',k:'subF',v2:'Big Org'})}
-    ${kpi({i:'money',c:'g',v:rp(sum(paidActive(),perBln)),l:'MRR total',go:'scrAnalitik'})}
+    ${kpi({i:'money',c:'g',v:rp(sum(paidActive(),perBln)),l:`MRR total · sebelum PPN · PPN ${rp(Math.round(sum(paidActive(),perBln)*PPN))}/bln`,go:'scrAnalitik'})}
   </div><div style="height:20px"></div>
   ${chips('subF',[['all','Semua'],['Advance','Advance'],['FREE','Esensial (FREE)'],['Big Org','Big Organization'],['perhatian','Perlu perhatian'],['ditangguhkan','Ditangguhkan'],['berhenti','Berhenti']])}
-  ${table(['Komunitas','Paket','Anggota','#Peninjau','#Tarif/bln','Siklus','Status','Perpanjangan','#'],rows.map(s=>{ const st=subStatus(s), r=renewOf(s);
-    return `<tr class="click" ${G('scrKomunitas',{alias:s.alias})}><td>${komCell(s)}</td><td>${paketTag(s.paket)}</td><td>${usageCell(s)}</td><td class="num">${s.pen}</td><td class="num">${rp(st==='berhenti'?0:perBln(s))}</td><td class="cell-sub">${SIKLUS[s.bulan]}</td><td>${stTag(st)}</td><td class="cell-sub">${st==='berhenti'?'Berakhir '+fd(s.berakhir):r?fd(r):'—'}</td><td class="num">${detailBtn('scrKomunitas',{alias:s.alias})}</td></tr>`; }),'Tidak ada komunitas pada filter ini.')}`;
+  ${table(['Komunitas','Paket','Anggota','#Peninjau','#Tarif/bln','#PPN/bln','Siklus · ditagih','Status','Perpanjangan','#'],rows.map(s=>{ const st=subStatus(s), r=renewOf(s), on=st!=='berhenti'&&s.paket!=='FREE', tb=on?perBln(s):0, tg=on?kenaPpn(rincian(s).total).nominal:0;
+    return `<tr class="click" ${G('scrKomunitas',{alias:s.alias})}><td>${komCell(s)}</td><td>${paketTag(s.paket)}</td><td>${usageCell(s)}</td><td class="num">${s.pen}</td><td class="num">${rp(tb)}</td><td class="num">${on?rp(Math.round(tb*PPN)):'—'}</td><td class="cell-sub">${SIKLUS[s.bulan]}${on?`<br><span class="cell-main" style="font-size:12.5px">${rp(tg)}</span> termasuk PPN`:''}</td><td>${stTag(st)}</td><td class="cell-sub">${st==='berhenti'?'Berakhir '+fd(s.berakhir):r?fd(r):'—'}</td><td class="num">${detailBtn('scrKomunitas',{alias:s.alias})}</td></tr>`; }),'Tidak ada komunitas pada filter ini.')}`;
 }};
 
 /* ----- Detail komunitas ----- */
