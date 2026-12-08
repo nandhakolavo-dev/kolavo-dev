@@ -728,10 +728,7 @@ function saldo(u){
   const masuk=sum(creditTx.filter(t=>t.user===u && ['diterima','refund'].includes(t.status) && t.kreditMasuk!==false),t=>t.kredit);
   return 100+masuk-USERS[u].terpakai-USERS[u].ditarik;
 }
-const paidIn=ym=>invoices.filter(i=>i.bayar && i.bayar.tgl.slice(0,7)===ym);
-const cashSub=ym=>sum(paidIn(ym),i=>i.nominal);            /* bruto, termasuk PPN */
-const cashDpp=ym=>sum(paidIn(ym),i=>i.ppn?i.dpp:i.nominal); /* pendapatan langganan bersih (DPP) */
-const cashPpn=ym=>sum(paidIn(ym),i=>i.ppn||0);              /* PPN keluaran: dipungut dari klien, disetor ke negara */
+const cashSub=ym=>sum(invoices.filter(i=>i.bayar && i.bayar.tgl.slice(0,7)===ym),i=>i.nominal);
 const cashCr=ym=>sum(creditTx.filter(t=>['diterima','refund'].includes(t.status) && t.tgl.slice(0,7)===ym),t=>t.nominal);
 
 /* ---------- Refund ---------- */
@@ -896,9 +893,8 @@ PAGES.scrRingkasan={title:'Summary',sub:'Kesehatan komersial Kolavo · per '+fd(
     ${kpi({i:'card',c:'o',v:rp(cashCr(MONTH_NOW)),l:'Penjualan kredit · Okt 2026',d:delta(cashCr(MONTH_NOW),cashCr('2026-09')),go:'scrKredit'})}
   </div>
   <div class="grid two" style="margin-top:16px">
-    <div class="card panel"><h3>Pendapatan diterima · 6 bulan</h3><div class="ph-sub">Menurut tanggal pembayaran · langganan tanpa PPN (DPP), PPN dipisah karena disetor ke negara</div>
-      ${barChart(months.map(m=>BLN[+m.slice(5)-1]),[{v:months.map(cashDpp),c:'var(--primary)',n:'Langganan (DPP)'},{v:months.map(cashPpn),c:'var(--pur)',n:'PPN 11%'},{v:months.map(cashCr),c:'var(--accent)',n:'Kredit'}])}
-      <div class="cell-sub" style="margin-top:8px">${fym(MONTH_NOW)}: bruto langganan ${rp(cashSub(MONTH_NOW))} = DPP ${rp(cashDpp(MONTH_NOW))} + PPN ${rp(cashPpn(MONTH_NOW))}</div></div>
+    <div class="card panel"><h3>Pendapatan diterima · 6 bulan</h3><div class="ph-sub">Bruto, menurut tanggal pembayaran</div>
+      ${barChart(months.map(m=>BLN[+m.slice(5)-1]),[{v:months.map(cashSub),c:'var(--primary)',n:'Langganan'},{v:months.map(cashCr),c:'var(--accent)',n:'Kredit'}])}</div>
     <div class="card panel"><h3>Komunitas teratas</h3><div class="ph-sub">Tarif efektif per bulan · klik untuk detail</div>
       <div style="margin-top:14px">${barRows(top.map(s=>({l:s.alias,v:perBln(s),f:rp,go:'scrKomunitas',p:{alias:s.alias}})))}</div></div>
   </div>
@@ -1519,13 +1515,11 @@ PAGES.scrRefund={title:'Refund',sub:'Pengembalian dana untuk transaksi bermasala
       <div class="rowbox"><span class="k">Penerima dana</span><span class="cell-main">${esc(rfPenerima(d,it))}</span></div>
       <div class="rowbox"><span class="k">Dikembalikan ke</span><span class="cell-main">${esc(rfMetode(d,it))}</span></div>
       <div class="rowbox"><span class="k">Jumlah</span><span class="v">${rp(d.jumlah)} <span class="cell-sub">${+d.jumlah>=rfMax(it)?'penuh':'sebagian'}</span></span></div>
-      ${d.tipe==='inv'&&it.ppn?`<div class="rowbox"><span class="k">PPN ikut dikembalikan</span><span class="v">${rp(Math.round(+d.jumlah*it.ppn/it.nominal))} <span class="cell-sub">dari DPP ${rp(+d.jumlah-Math.round(+d.jumlah*it.ppn/it.nominal))}</span></span></div>`:''}
       <div class="rowbox"><span class="k">Alasan</span><span class="cell-main" style="text-align:right">${esc(d.alasan)}</span></div>
       <div class="rowbox" style="display:block"><div class="k">Catatan audit</div><div style="font-size:13px;margin-top:4px">${esc(d.catatan)}</div></div>
       <h3 style="margin:20px 0 10px;font-size:13.5px">Yang akan terjadi</h3>
       <ul class="timeline">
         <li class="warn"><div class="t">${d.tipe==='inv'?`Faktur ${it.id} ditandai ${+d.jumlah>=rfMax(it)?'Di-refund':'refund sebagian'}`:`Transaksi ${it.id} ${+d.jumlah>=rfMax(it)?'ditandai Di-refund':'ditandai refund sebagian'}`}</div><div class="s">${d.tipe==='inv'?'Status langganan tidak berubah otomatis — tangguhkan dari halaman komunitas bila perlu.':k?`${num(k)} kredit ditarik dari saldo ${esc(it.user)} (saldo kini ${num(sal)}).`:'Tidak ada kredit yang ditarik (kredit tidak pernah masuk).'}</div></li>
-        ${d.tipe==='inv'&&it.ppn?`<li><div class="t">Nota retur PPN ${rp(Math.round(+d.jumlah*it.ppn/it.nominal))} dibuat</div><div class="s">Mengoreksi PPN keluaran faktur ${it.id} · dikirim ke ${esc(rfPenerima(d,it))}</div></li>`:''}
         <li><div class="t">Dana dikirim ke penyedia pembayaran</div><div class="s">Estimasi tiba ${rfEst(rfMetode(d,it))}.</div></li>
         <li><div class="t">Tercatat di Log Audit</div><div class="s">Atas nama ${esc(ME.nama)} · ${fd(TODAY)}</div></li>
       </ul>
@@ -1606,7 +1600,7 @@ PAGES.scrAnalitik={title:'Analitik Komersialisasi',sub:'MRR, churn, ARPU, konver
     <div class="card panel"><h3>Distribusi paket</h3><div class="ph-sub" style="margin-bottom:14px">Komunitas aktif</div>
       ${barRows([['Advance','Advance','var(--primary)'],['Esensial (FREE)','FREE','var(--faint)'],['Big Organization','Big Org','var(--pur)']].map(([l,k,c])=>({l,v:live.filter(s=>s.paket===k).length,c})))}
       <h3 style="margin-top:22px">Sumber pendapatan · Okt 2026</h3><div style="margin-top:12px">
-      ${barRows([{l:'Langganan (DPP)',v:cashDpp(MONTH_NOW),c:'var(--primary)',f:rp},{l:'PPN 11% (disetor ke negara)',v:cashPpn(MONTH_NOW),c:'var(--pur)',f:rp},{l:'Kredit kenalan',v:cashCr(MONTH_NOW),c:'var(--accent)',f:rp},{l:'Refund',v:sum(refunds.filter(r=>r.tgl.slice(0,7)===MONTH_NOW),r=>r.nominal),c:'var(--danger)',f:v=>'− '+rp(v)}])}</div></div>
+      ${barRows([{l:'Langganan',v:cashSub(MONTH_NOW),c:'var(--primary)',f:rp},{l:'Kredit kenalan',v:cashCr(MONTH_NOW),c:'var(--accent)',f:rp},{l:'Refund',v:sum(refunds.filter(r=>r.tgl.slice(0,7)===MONTH_NOW),r=>r.nominal),c:'var(--danger)',f:v=>'− '+rp(v)}])}</div></div>
   </div>
   <div class="grid two-eq" style="margin-top:16px">
     <div class="card panel"><h3>Konversi & retensi</h3><div style="margin-top:12px">
@@ -1621,9 +1615,6 @@ PAGES.scrAnalitik={title:'Analitik Komersialisasi',sub:'MRR, churn, ARPU, konver
       <div class="rowbox"><span class="k">Rata-rata per transaksi</span><span class="v">${rp(sum(creditTx.filter(t=>t.status==='diterima'),t=>t.nominal)/Math.max(1,creditTx.filter(t=>t.status==='diterima').length))}</span></div>
       <div class="rowbox"><span class="k">Gagal bayar / kedaluwarsa</span><span class="v">${pct(creditTx.filter(t=>t.status==='gagal').length,creditTx.length)}</span></div>
     </div></div>
-  </div>
-  <div class="card panel" style="margin-top:16px"><h3>PPN keluaran · 6 bulan</h3><div class="ph-sub" style="margin-bottom:12px">Dari faktur langganan & kontrak yang dibayar, menurut tanggal pembayaran. PPN dipungut dari klien dan disetor ke negara, bukan pendapatan Kolavo.</div>
-    ${table(['Bulan','#Faktur dibayar','#DPP','#PPN 11%','#Bruto'],months.slice().reverse().map(m=>`<tr><td>${fym(m)}</td><td class="num">${paidIn(m).length}</td><td class="num">${rp(cashDpp(m))}</td><td class="num">${rp(cashPpn(m))}</td><td class="num">${rp(cashSub(m))}</td></tr>`).concat([`<tr class="tot"><td><b>Total 6 bulan</b></td><td class="num"><b>${sum(months,m=>paidIn(m).length)}</b></td><td class="num"><b>${rp(sum(months,cashDpp))}</b></td><td class="num"><b>${rp(sum(months,cashPpn))}</b></td><td class="num"><b>${rp(sum(months,cashSub))}</b></td></tr>`]),'Belum ada pembayaran.')}
   </div>
   <div class="sec-h"><h2>Peluang upgrade <span class="count">${peluang.length}</span></h2><div class="hint">Komunitas dengan kapasitas terpakai ≥ 90%</div></div>
   ${table(['Komunitas','Paket','Anggota','Saran','#Tambahan MRR','#'],peluang.map(s=>{ const g=sugg(s);
