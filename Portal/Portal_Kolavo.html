@@ -1245,7 +1245,6 @@ function invPrevHTML(d){
       <div class="b tot"><span>Total</span><b>${rp(h.total)}</b></div></div>
     <div class="rowbox"><span class="k">Setara per bulan</span><span class="v">${rp(h.total/d.bulan)}</span></div>
     <div class="rowbox"><span class="k">Harga per anggota / bulan</span><span class="v">${rpT(h.g.tarif)}${h.g.potAng>0?` <span class="cell-sub">hemat ${rpT(h.g.potAng)} dari tarif Advance</span>`:''}</span></div>
-    <div class="rowbox"><span class="k">Peninjau per bulan</span><span class="v">${rp(h.g.bp)} <span class="cell-sub">${h.g.p} orang, terpisah dari harga anggota</span></span></div>
     <div class="rowbox"><span class="k">Jatuh tempo & link berlaku sampai</span><span class="v">${fd(addD(TODAY,d.tempo))}</span></div>
     <div style="height:14px"></div>${warn}
     ${note('info',`Link <b>kolavo.app/bayar/…</b> dibuat saat invoice diterbitkan, lalu dikirim ke <b>${esc(pn.nama)}</b> (${esc(pn.jabatan)}). Big Organization aktif otomatis begitu pembayaran diterima.`)}`;
