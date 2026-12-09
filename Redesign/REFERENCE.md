@@ -2063,4 +2063,6 @@ Menggantikan keputusan 25 Okt (WhatsApp tim) dan menjawab "kanal kontak Big Orga
   label "contoh"), gelembung sapaan tim, dan foto AI + "Dibalas lewat email dalam 1×24 jam". Kanan formulir;
   keperluan berupa pill (`name=hubTopik`: big/dampingan/umum, sama dengan `TOPIK_PS` di Portal). Layar
   terkirim menyebut nama & email pengirim. Di bawah 760px jadi satu kolom: panel biru hanya judul + foto.
+- **Production (9 Des 2026):** dibangun di satriawinarah/kolavo#31 (`/internal/pesan`, migrasi `040_contact_messages.sql`,
+  izin `ops.inbox.read`/`ops.inbox.manage`). Env baru `CONTACT_EMAIL` (alamat belum diputuskan). Menunggu review Satria.
 
