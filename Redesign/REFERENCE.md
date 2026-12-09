@@ -2066,3 +2066,34 @@ Menggantikan keputusan 25 Okt (WhatsApp tim) dan menjawab "kanal kontak Big Orga
 - **Production (9 Des 2026):** dibangun di satriawinarah/kolavo#31 (`/internal/pesan`, migrasi `040_contact_messages.sql`,
   izin `ops.inbox.read`/`ops.inbox.manage`). Env baru `CONTACT_EMAIL` (alamat belum diputuskan). Menunggu review Satria.
 
+## Audit fitur placeholder di production (9 Des 2026)
+
+Mencari tombol yang hanya memunculkan toast/modal tanpa fitur di baliknya (seperti Hubungi kami dulu).
+Semua layar prototipe sudah punya route production, termasuk semua panel dashboard. Temuan:
+- **Hubungi kami:** sudah diganti di satriawinarah/kolavo#31.
+- **Top up di profil anggota:** tombol "Top up" di kartu kenalan (`IntroductionBlock.tsx`) masih toast
+  "Top up kredit segera hadir", padahal dialog top up QRIS (`CreditTopUpDialog`) sudah dipakai di chip
+  kredit, `/kredit`, dan Home. Diperbaiki di **satriawinarah/kolavo#32**: tombol membuka dialog itu, dan
+  "Ajak kenalan" dengan kredit < 10 membuka dialog yang sama dengan pesan kurang kredit (tanpa mengirim
+  ajakan), sama seperti `InviteButton`. Ikut dirapikan: kunci peninjau di panel Permintaan tidak lagi
+  menyebut Struktur Kepengurusan "segera hadir", plus empat kunci pesan yang tak terpakai. Dicek di browser
+  (build lokal). Menunggu review Satria.
+- **Bukan placeholder:** "Top up segera hadir" di dalam dialog hanya muncul kalau penyedia QRIS belum
+  dikonfigurasi; tombol "Daftar" di pratinjau `/buat` memang contoh.
+- **Belum dibuat, tanpa tombol di aplikasi** (lihat "Not built" di `docs/billing.md` & `docs/portal.md`
+  repo production): kartu/GoPay, metode bayar tersimpan, perpanjangan otomatis; di Portal: perubahan paket
+  oleh tim, catat transfer manual & pengingat bayar, email broadcast.
+
+## Next.js 16.4.6 di production (9 Des 2026)
+
+- **Gejala:** `pnpm build` yang dijalankan agen AI gagal sekali dengan `SecurityFatalError`, lalu lolos saat
+  diulang. Penyebabnya pengecekan bawaan Next 16 (`experimental.agentUpgrade`, default `'security'`,
+  `node_modules/next/dist/lib/upgrade/nudge.js`): kalau versi terpasang terkena advisory, build yang
+  dijalankan agen dihentikan sekali, dan ulangan dalam 5 menit diizinkan. Build di Vercel tidak terkena.
+- **Penyebab sebenarnya:** `next@16.4.2` terkena 7 advisory tingkat sedang (16–19 Nov 2026, ditambal di
+  16.4.5): cache `use cache`/Cache Components, cookie HttpOnly di Edge runtime, SVG di optimasi gambar,
+  respons tertukar di self-hosted.
+- **Perbaikan:** **satriawinarah/kolavo#33** menaikkan `next` dan `eslint-config-next` ke 16.4.6. `pnpm check`
+  lolos pada percobaan pertama, aplikasi dicek lokal. Tanpa migrasi/env. Menunggu review Satria.
+- **Pelajaran:** kalau build production gagal dengan `SecurityFatalError`, jangan cukup diulang. Cek
+  advisory (`gh api "/advisories?ecosystem=npm&affects=next@<versi>"`) dan naikkan versi Next.
