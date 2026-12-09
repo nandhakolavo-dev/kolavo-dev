@@ -13,25 +13,64 @@
      dan meneruskan salinannya ke email tim Kolavo (alamat belum diputuskan). Isian harus sama dengan portal. -->
 <div class="lgn" id="hubModal" hidden>
   <div class="lgn-scrim" data-hub-tutup></div>
-  <div class="lgn-box" role="dialog" aria-modal="true" aria-labelledby="hubJudul">
+  <div class="lgn-box hub-box" role="dialog" aria-modal="true" aria-labelledby="hubJudul">
     <button class="lgn-x" type="button" aria-label="Tutup formulir" data-hub-tutup>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
-    <form id="hubForm" novalidate>
-      <h2 class="lgn-head" id="hubJudul">Hubungi tim Kolavo</h2>
-      <p class="lgn-sub">Ceritakan komunitasmu. Pesanmu masuk ke email tim Kolavo, dan kami balas dalam 1×24 jam.</p>
-      <div style="margin-top:18px"><label class="f-lbl" for="hubNama">Nama</label><input class="inp" id="hubNama" type="text" autocomplete="name" required></div>
-      <div style="margin-top:12px"><label class="f-lbl" for="hubEmail">Email</label><input class="inp" id="hubEmail" type="email" autocomplete="email" required></div>
-      <div style="margin-top:12px"><label class="f-lbl" for="hubKom">Nama komunitas</label><input class="inp" id="hubKom" type="text"></div>
-      <div style="margin-top:12px"><label class="f-lbl" for="hubTopik">Keperluan</label><select class="sel" id="hubTopik"><option>Paket Big Organization (di atas 1.000 anggota)</option><option>Pendampingan komunitas</option><option>Pertanyaan umum</option></select></div>
-      <div style="margin-top:12px"><label class="f-lbl" for="hubPesan">Pesan</label><textarea class="inp" id="hubPesan" rows="4" style="height:auto;padding:12px 14px" required></textarea></div>
-      <p class="lgn-cap" id="hubGalat" role="alert" hidden style="margin-top:10px">Lengkapi nama, email yang valid, dan pesan dulu.</p>
-      <button class="btn lgn-cta" type="submit" style="width:100%">Kirim pesan</button>
-    </form>
-    <div id="hubSelesai" hidden>
-      <h2 class="lgn-head">Pesan terkirim</h2>
-      <p class="lgn-sub">Terima kasih. Tim Kolavo membalas ke emailmu dalam 1×24 jam.</p>
-      <button class="btn outline lgn-cta" type="button" data-hub-tutup style="width:100%">Tutup</button>
+
+    <!-- panel visual: kenapa menghubungi + siapa yang membalas (foto = gambar AI) -->
+    <aside class="hub-vis">
+      <p class="hub-eb">Big Organization &amp; pendampingan</p>
+      <p class="hub-vh">Ngobrol dulu dengan tim Kolavo.</p>
+      <p class="hub-vs">Ceritakan komunitasmu. Kami bantu pilih cara paling pas untuk mengelola anggotamu.</p>
+      <ul class="hub-poin">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>Harga khusus untuk lebih dari 1.000 anggota</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>Konsultasi pengembangan komunitas</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>Pendampingan langsung untuk pengurus</li>
+      </ul>
+      <div class="hub-mock" aria-hidden="true">
+        <p class="hub-mock-h">Persebaran anggota<span>contoh</span></p>
+        <div class="hub-bar"><span>Jakarta</span><i style="--w:86%"></i><b>1.240</b></div>
+        <div class="hub-bar"><span>Bandung</span><i style="--w:58%"></i><b>812</b></div>
+        <div class="hub-bar"><span>Surabaya</span><i style="--w:41%"></i><b>575</b></div>
+      </div>
+      <div class="hub-chat" aria-hidden="true">
+        <span class="av photo p-rani"></span>
+        <div class="hub-bubble"><b>Rani · Tim Kolavo</b>Halo! Ceritakan komunitasmu, nanti kami siapkan penawarannya.</div>
+      </div>
+      <div class="hub-tim">
+        <div class="hub-ava" aria-hidden="true"><span class="av photo p-ayu"></span><span class="av photo p-fajar"></span><span class="av photo p-rani"></span></div>
+        <span>Dibalas lewat email dalam <b>1×24 jam</b></span>
+      </div>
+    </aside>
+
+    <div class="hub-isi">
+      <form id="hubForm" novalidate>
+        <h2 class="hub-h" id="hubJudul">Hubungi tim Kolavo</h2>
+        <p class="hub-sub">Pesanmu masuk ke tim Kolavo. Kami balas ke email yang kamu tulis di bawah.</p>
+        <fieldset class="hub-f">
+          <legend class="f-lbl">Keperluan</legend>
+          <div class="hub-topik">
+            <label class="pill-r"><input type="radio" name="hubTopik" value="big" checked><span>Big Organization</span></label>
+            <label class="pill-r"><input type="radio" name="hubTopik" value="dampingan"><span>Pendampingan</span></label>
+            <label class="pill-r"><input type="radio" name="hubTopik" value="umum"><span>Pertanyaan umum</span></label>
+          </div>
+        </fieldset>
+        <div class="hub-dua">
+          <div class="hub-f"><label class="f-lbl" for="hubNama">Nama</label><input class="inp" id="hubNama" type="text" autocomplete="name" placeholder="Nama lengkapmu"></div>
+          <div class="hub-f"><label class="f-lbl" for="hubEmail">Email</label><input class="inp" id="hubEmail" type="email" autocomplete="email" placeholder="nama@email.com"></div>
+        </div>
+        <div class="hub-f"><label class="f-lbl" for="hubKom">Nama komunitas<span class="opt">Opsional</span></label><input class="inp" id="hubKom" type="text" placeholder="Mis. Ikatan Alumni SMAN 52"></div>
+        <div class="hub-f"><label class="f-lbl" for="hubPesan">Pesan</label><textarea class="inp hub-ta" id="hubPesan" rows="4" placeholder="Berapa anggota komunitasmu, dan apa yang ingin kamu rapikan?"></textarea></div>
+        <p class="hub-galat" id="hubGalat" role="alert" hidden>Lengkapi nama, email yang valid, dan pesan dulu.</p>
+        <button class="btn hub-kirim" type="submit">Kirim pesan<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button>
+      </form>
+      <div class="hub-ok" id="hubSelesai" hidden>
+        <span class="hub-ok-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>
+        <h2 class="hub-h">Pesan terkirim</h2>
+        <p class="hub-sub" id="hubOkTeks">Terima kasih. Tim Kolavo membalas ke emailmu dalam 1×24 jam.</p>
+        <button class="btn outline" type="button" data-hub-tutup>Tutup</button>
+      </div>
     </div>
   </div>
 </div>

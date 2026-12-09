@@ -2058,3 +2058,9 @@ Menggantikan keputusan 25 Okt (WhatsApp tim) dan menjawab "kanal kontak Big Orga
   (kategori Pesan); pencarian portal ikut mencari pesan.
 - **Production:** endpoint publik menyimpan kiriman (tabel pesan) **dan** meneruskan salinannya ke email
   tim Kolavo. Alamat email tujuan belum diputuskan. Isian form dan portal harus tetap sama.
+- **Tampilan pop up (9 Des 2026):** dua kolom (`.hub-box`, maks 880px). Kiri panel biru `.hub-vis`: eyebrow,
+  judul "Ngobrol dulu dengan tim Kolavo.", tiga poin manfaat, kartu contoh persebaran anggota (`.hub-mock`,
+  label "contoh"), gelembung sapaan tim, dan foto AI + "Dibalas lewat email dalam 1×24 jam". Kanan formulir;
+  keperluan berupa pill (`name=hubTopik`: big/dampingan/umum, sama dengan `TOPIK_PS` di Portal). Layar
+  terkirim menyebut nama & email pengirim. Di bawah 760px jadi satu kolom: panel biru hanya judul + foto.
+

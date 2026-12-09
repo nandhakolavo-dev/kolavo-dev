@@ -3137,4 +3137,68 @@ button.peng-i:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .sb-metode.mati{opacity:.55;cursor:not-allowed}
 .sb-metode.mati small{color:var(--orange-ink)}
 
+/* ===== Pop up Hubungi kami (#hubModal): panel visual kiri + formulir kanan ===== */
+.hub-box{max-width:880px;padding:0;text-align:left;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+.hub-box .lgn-x{z-index:2}
+.hub-vis{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:34px 30px 28px;
+  background:var(--blue);color:var(--btn-ink)}
+.hub-vis::before,.hub-vis::after{content:"";position:absolute;border-radius:100px;pointer-events:none;
+  border:1.5px solid color-mix(in srgb,var(--btn-ink) 18%,transparent)}
+.hub-vis::before{width:320px;height:320px;right:-150px;top:-130px}
+.hub-vis::after{width:220px;height:220px;left:-110px;bottom:-120px;background:color-mix(in srgb,var(--btn-ink) 7%,transparent)}
+.hub-vis > *{position:relative}
+.hub-eb{align-self:flex-start;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:6px 12px;border-radius:100px;background:color-mix(in srgb,var(--btn-ink) 16%,transparent)}
+.hub-vh{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.18}
+.hub-vs{font-size:14px;line-height:1.55;opacity:.88}
+.hub-poin{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:9px;font-size:13.5px}
+.hub-poin li{display:flex;gap:9px;align-items:flex-start}
+.hub-poin svg{flex:none;width:18px;height:18px;padding:3px;border-radius:100px;margin-top:1px;
+  background:var(--btn-ink);color:var(--blue)}
+.hub-chat{margin-top:auto;display:flex;gap:10px;align-items:flex-end}
+.hub-chat .av{width:38px;height:38px;flex:none;border:2px solid var(--btn-ink)}
+.hub-bubble{background:var(--card);color:var(--ink);border-radius:16px 16px 16px 4px;padding:10px 13px;
+  font-size:13px;line-height:1.45;box-shadow:var(--sh)}
+.hub-bubble b{display:block;font-size:11.5px;font-weight:600;color:var(--blue-ink);margin-bottom:2px}
+.hub-tim{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.hub-ava{display:flex}
+.hub-ava .av{width:30px;height:30px;border:2px solid var(--blue);margin-left:-9px}
+.hub-ava .av:first-child{margin-left:0}
+.hub-mock{margin-top:auto;background:var(--card);color:var(--ink);border-radius:13px;padding:13px 14px 12px;
+  box-shadow:var(--sh-lg);transform:rotate(-1.5deg);display:grid;gap:8px}
+.hub-mock-h{font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.hub-mock-h span{font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.hub-bar{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-2)}
+.hub-bar i{display:block;height:8px;border-radius:100px;background:var(--blue-wash);position:relative;overflow:hidden}
+.hub-bar i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:100px;background:var(--blue)}
+.hub-bar b{font-weight:600;color:var(--ink);text-align:right}
+.hub-chat{margin:-4px 0 0 18px}
+.hub-isi{padding:32px 30px 26px}
+.hub-h{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2;padding-right:34px}
+.hub-sub{margin-top:8px;font-size:14px;color:var(--ink-2);line-height:1.55}
+.hub-f{margin-top:14px;border:0;padding:0;min-width:0}
+.hub-f .f-lbl{display:block;margin-bottom:7px}
+fieldset.hub-f{margin-top:20px}
+.hub-topik{display:flex;flex-wrap:wrap;gap:8px}
+.hub-topik .pill-r span{padding:8px 14px;font-size:13px}
+.hub-dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hub-ta{height:auto;min-height:104px;padding:12px 14px;resize:vertical;line-height:1.5}
+.hub-galat{margin-top:10px;font-size:13px;color:var(--red)}
+.hub-kirim{width:100%;margin-top:18px;gap:8px}
+.hub-kirim svg{width:17px;height:17px}
+.hub-ok{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:30px 10px}
+.hub-ok[hidden]{display:none}
+.hub-ok .hub-h{padding-right:0;margin-top:10px}
+.hub-ok .btn{margin-top:18px;min-width:160px}
+.hub-ok-ic{width:64px;height:64px;border-radius:100px;display:grid;place-items:center;background:var(--green-wash);color:var(--green)}
+.hub-ok-ic svg{width:30px;height:30px}
+@media (max-width:760px){
+  .hub-box{grid-template-columns:1fr;max-width:480px}
+  .hub-box .lgn-x{color:var(--btn-ink)}
+  .hub-vis{padding:24px 22px 20px;gap:10px}
+  .hub-vh{font-size:21px;padding-right:36px}
+  .hub-vs,.hub-poin,.hub-chat,.hub-mock{display:none}
+  .hub-isi{padding:22px 22px 22px}
+  .hub-dua{grid-template-columns:1fr;gap:0}
+}
 </style>

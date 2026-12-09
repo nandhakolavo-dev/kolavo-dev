@@ -110,10 +110,12 @@
   function hubBuka(){
     hubF.reset(); hubF.hidden = false; hubOk.hidden = true; hubErr.hidden = true;
     hub.hidden = false; void hub.offsetWidth; hub.classList.add('on');
+    document.body.classList.add('lgn-open');
     document.getElementById('hubNama').focus();
   }
   function hubTutup(){
     hub.classList.remove('on');
+    document.body.classList.remove('lgn-open');
     setTimeout(function(){ if(!hub.classList.contains('on')) hub.hidden = true; }, 170);
   }
   document.addEventListener('click', function(e){
@@ -127,6 +129,8 @@
     const em = document.getElementById('hubEmail').value.trim();
     const ps = document.getElementById('hubPesan').value.trim();
     if(!nm || !ps || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ hubErr.hidden = false; return; }
+    const tp = (hubF.querySelector('input[name=hubTopik]:checked') || {}).value;
+    document.getElementById('hubOkTeks').textContent = 'Terima kasih, ' + nm.split(' ')[0] + '. Tim Kolavo membalas ke ' + em + ' dalam 1×24 jam' + (tp === 'big' ? ', lengkap dengan penawaran Big Organization.' : '.');
     hubF.hidden = true; hubOk.hidden = false;
   });
   gambar();
