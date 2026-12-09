@@ -1827,6 +1827,7 @@ diterapkan ke prototipe kecuali disebut.
   tanpa diskon durasi).
 - **"Hubungi kami" Big Organization → WhatsApp tim Kolavo**, pesan awal berisi nama komunitas
   dan jumlah anggota. Nomor tidak ditulis di kode; konfigurasi diisi saat deploy.
+  *Diganti 9 Des 2026:* jadi formulir yang masuk ke Portal + email tim (lihat bagian "Form Hubungi kami → Portal").
 - **Logo SVG** dijiplak dari PNG yang ada, lalu dicek desainer.
 - **Sesi login 30 hari, diperpanjang otomatis** selama dipakai — butuh token refresh dari backend.
 - **Validasi Advance** lewat data pemakaian setelah rilis, bukan wawancara tambahan.
@@ -2041,3 +2042,19 @@ layar). Dikerjakan 4 Des 2026, kecuali MG-5 (kolaborasi → sertifikat, masih ek
   - **Nana-4 sengaja menyimpang dari prototipe:** production hanya punya QRIS, jadi durasi yang melewati Rp2 jt tetap terkunci. Yang ditambahkan hanya penjelasannya.
   - **Kanal kontak Big Organization belum ada** (landing pun baru memunculkan toast). Keputusannya ditanyakan ke Satria di #30.
 - **Production:** kedua bug diperbaiki di PR satriawinarah/kolavo#25 (4 Des 2026, menunggu review Satria).
+
+## Form Hubungi kami → Portal Pesan Masuk (9 Des 2026)
+
+Menggantikan keputusan 25 Okt (WhatsApp tim) dan menjawab "kanal kontak Big Organization belum ada".
+- **Landing:** tombol `[data-hubungi]` (kartu Big Organization) membuka pop up `#hubModal`
+  (`src/40-footer.html`, perilaku di `src/50-js-harga.html`). Isian: nama, email, nama komunitas
+  (opsional), keperluan (Big Organization / Pendampingan komunitas / Pertanyaan umum), pesan.
+  Prototipe hanya memvalidasi lalu menampilkan "Pesan terkirim".
+- **Portal** (`Portal/Portal_Kolavo.html`): menu **Pesan Masuk** (`scrPesan`, lencana jumlah pesan
+  baru) dan detail `scrPesanDetail`. Status baru → dibalas → selesai (bisa dibuka lagi). Penanda
+  "Lewat 24 jam" mengikuti janji balas 1×24 jam di form. Dari detail: balas lewat email ke pengirim,
+  catatan internal, tandai selesai; topik Big Organization punya pintas **Buat invoice kontrak**, dan
+  komunitas yang sudah ada di Kolavo ditautkan ke halaman langganannya. Semua tindakan masuk Log Audit
+  (kategori Pesan); pencarian portal ikut mencari pesan.
+- **Production:** endpoint publik menyimpan kiriman (tabel pesan) **dan** meneruskan salinannya ke email
+  tim Kolavo. Alamat email tujuan belum diputuskan. Isian form dan portal harus tetap sama.

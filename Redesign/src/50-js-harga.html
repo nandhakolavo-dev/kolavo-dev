@@ -101,10 +101,33 @@
   });
   document.addEventListener('click', function(e){ if(!e.target.closest('#kalkInfoW')) tutupInfo(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ tutupInfo(); info.blur(); } });
-  /* paket Big Organization: belum ada formulir kontak di prototipe */
+  /* Hubungi kami: pop up formulir #hubModal. Prototipe hanya validasi + layar terkirim;
+     produksi mengirim ke endpoint yang menyimpannya di Portal (Pesan Masuk) dan meneruskan ke email tim Kolavo. */
+  const hub = document.getElementById('hubModal');
+  const hubF = document.getElementById('hubForm');
+  const hubOk = document.getElementById('hubSelesai');
+  const hubErr = document.getElementById('hubGalat');
+  function hubBuka(){
+    hubF.reset(); hubF.hidden = false; hubOk.hidden = true; hubErr.hidden = true;
+    hub.hidden = false; void hub.offsetWidth; hub.classList.add('on');
+    document.getElementById('hubNama').focus();
+  }
+  function hubTutup(){
+    hub.classList.remove('on');
+    setTimeout(function(){ if(!hub.classList.contains('on')) hub.hidden = true; }, 170);
+  }
   document.addEventListener('click', function(e){
-    if(!e.target.closest('[data-hubungi]')) return;
-    if(window.KolavoToast) window.KolavoToast('Tim Kolavo akan menghubungimu. Mode demo — formulir kontaknya belum ada.');
+    if(e.target.closest('[data-hubungi]')){ e.preventDefault(); hubBuka(); return; }
+    if(e.target.closest('[data-hub-tutup]')) hubTutup();
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !hub.hidden) hubTutup(); });
+  hubF.addEventListener('submit', function(e){
+    e.preventDefault();
+    const nm = document.getElementById('hubNama').value.trim();
+    const em = document.getElementById('hubEmail').value.trim();
+    const ps = document.getElementById('hubPesan').value.trim();
+    if(!nm || !ps || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ hubErr.hidden = false; return; }
+    hubF.hidden = true; hubOk.hidden = false;
   });
   gambar();
 })();
