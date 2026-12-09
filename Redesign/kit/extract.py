@@ -15,7 +15,7 @@ if '--saya-tahu-kit-beku' not in sys.argv:
         "kit/ beku bersama ReDesign_Kolavo_2.html. Menjalankan ini menarik dari v2\n"
         "dan menimpa kit dengan pola lama — perubahan yang cuma ada di v3 hilang\n"
         "diam-diam, dan tidak ada yang membaca kit sampai halaman baru dibuat.\n\n"
-        "Berkas kerja sekarang cuma ReDesign_Kolavo_3.html. Butuh komponen baru?\n"
+        "Berkas kerja sekarang cuma ReDesign_Kolavo_4.html. Butuh komponen baru?\n"
         "Tulis langsung di sana. Lihat CLAUDE.md.\n\n"
         "Kalau benar-benar perlu: tambahkan --saya-tahu-kit-beku")
 sys.argv = [a for a in sys.argv if a != '--saya-tahu-kit-beku']

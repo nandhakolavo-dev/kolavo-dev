@@ -3,7 +3,7 @@
 
     python3 Redesign/kit/peta.py [berkas.html]
 
-Kenapa ada: ReDesign_Kolavo_3.html 285 KB dan ~50% aset base64. Membacanya
+Kenapa ada: ReDesign_Kolavo_4.html 285 KB dan ~50% aset base64. Membacanya
 utuh menghabiskan konteks tanpa guna, tapi menyuntingnya lewat kit/edit.py
 butuh tahu ada layar apa, id apa, dan fungsi global apa. Skrip ini menjawab
 itu dalam satu perintah murah.
@@ -33,6 +33,8 @@ if '--src' in sys.argv:
         '30-layer-scrBuat': 'markup buat halaman komunitas',
         '40-footer': 'footer + brand line',
         '50-js-direktori-filter': 'JS pencarian/penyaringan direktori',
+        '50-js-harga': 'JS kalkulator harga di beranda (V4)',
+        '50-js-hero': 'JS kata berotasi di judul hero (V4)',
         '50-js-pemilih-lokasi': 'JS pemilih lokasi bertingkat',
         '50-js-modal-masuk': 'JS modal masuk Google + copy per-niat',
         '50-js-lengkapi-profil': 'JS perilaku layar lengkapi profil',
@@ -57,7 +59,7 @@ if '--src' in sys.argv:
         print(f'  {nama:26} {kb:6.1f} KB  {peran.get(nama, "")}')
     sys.exit(0)
 
-F = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else AKAR / 'ReDesign_Kolavo_3.html'
+F = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else AKAR / 'ReDesign_Kolavo_4.html'
 if not F.is_absolute(): F = (AKAR / F) if (AKAR / F).exists() else F.resolve()
 if not F.exists(): sys.exit(f'tidak ada: {F}')
 

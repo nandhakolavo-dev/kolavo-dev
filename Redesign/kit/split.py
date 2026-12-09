@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pecah ReDesign_Kolavo_3.html menjadi modul-modul fitur di src/.
+"""Pecah ReDesign_Kolavo_4.html menjadi modul-modul fitur di src/.
 
     python3 Redesign/kit/split.py            # pecah, tulis src/, verifikasi
     python3 Redesign/kit/split.py --dry      # tampilkan rencana potong, jangan tulis
@@ -24,7 +24,7 @@ import pathlib, re, sys
 
 AKAR = pathlib.Path(__file__).resolve().parent.parent
 SRC = AKAR / 'src'
-OUT = AKAR / 'ReDesign_Kolavo_3.html'
+OUT = AKAR / 'ReDesign_Kolavo_4.html'
 
 LAYAR = ['scrBeranda', 'scrLengkapi', 'scrProfil', 'scrKomunitas', 'scrAnggota', 'scrBuat']
 # label blok skrip, berurutan sesuai kemunculannya di berkas

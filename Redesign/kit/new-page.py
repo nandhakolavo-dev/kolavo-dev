@@ -26,7 +26,7 @@ def main():
             "new-page.py dimatikan.\n\n"
             "Alat ini membuat berkas HTML terpisah. Aturan repo ini sekarang satu\n"
             "prototipe = satu berkas: layar baru ditambahkan ke dalam\n"
-            "ReDesign_Kolavo_3.html sebagai <div class=\"scr\" id=\"scr…\">, karena\n"
+            "ReDesign_Kolavo_4.html sebagai <div class=\"scr\" id=\"scr…\">, karena\n"
             "Artifact tidak bisa menaut antarberkas dan berkas kembar berarti tiap\n"
             "perbaikan dikerjakan dua kali.\n\n"
             "Langkahnya ada di Redesign/REFERENCE.md -> \"Menambah layar baru\".\n\n"

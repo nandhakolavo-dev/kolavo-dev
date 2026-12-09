@@ -3,7 +3,7 @@
 
     python3 Redesign/kit/edit.py [berkas.html] <<'JSON'
 
-Tanpa nama berkas: menyunting ReDesign_Kolavo_3.html, satu-satunya berkas kerja.
+Tanpa nama berkas: menyunting ReDesign_Kolavo_4.html, satu-satunya berkas kerja.
 v1, v2, dan Masuk beku — lihat CLAUDE.md.
     [{"cari": "teks lama", "ganti": "teks baru"},
      {"cari": "x", "ganti": "y", "n": 4}]
@@ -19,7 +19,7 @@ import json, pathlib, re, subprocess, sys
 
 KIT = pathlib.Path(__file__).resolve().parent
 arg = [a for a in sys.argv[1:] if not a.startswith('-')]
-F = pathlib.Path(arg[0]).resolve() if arg else (KIT.parent / 'ReDesign_Kolavo_3.html').resolve()
+F = pathlib.Path(arg[0]).resolve() if arg else (KIT.parent / 'ReDesign_Kolavo_4.html').resolve()
 if not F.exists(): sys.exit(f'tidak ada: {F}')
 
 edits = json.load(sys.stdin)

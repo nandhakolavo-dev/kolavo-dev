@@ -7,7 +7,7 @@ tanpa membuka browser dan tanpa screenshot.
 import pathlib, re, sys, collections
 
 F = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else
-                 pathlib.Path(__file__).parent.parent / 'ReDesign_Kolavo_3.html')
+                 pathlib.Path(__file__).parent.parent / 'ReDesign_Kolavo_4.html')
 src = F.read_text()
 style = '\n'.join(re.findall(r'<style>(.*?)</style>', src, re.S))
 body = re.sub(r'<style>.*?</style>|<script>.*?</script>', '', src, flags=re.S)

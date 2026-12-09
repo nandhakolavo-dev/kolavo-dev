@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rakit src/ per-fitur menjadi satu ReDesign_Kolavo_3.html yang utuh.
+"""Rakit src/ per-fitur menjadi satu ReDesign_Kolavo_4.html yang utuh.
 
     python3 Redesign/kit/bundle.py            # rakit lalu audit
     python3 Redesign/kit/bundle.py --check    # rakit ke memori, bandingkan, JANGAN tulis
@@ -18,7 +18,7 @@ import pathlib, subprocess, sys
 
 AKAR = pathlib.Path(__file__).resolve().parent.parent
 SRC = AKAR / 'src'
-OUT = AKAR / 'ReDesign_Kolavo_3.html'
+OUT = AKAR / 'ReDesign_Kolavo_4.html'
 MAN = SRC / 'manifest.txt'
 
 
